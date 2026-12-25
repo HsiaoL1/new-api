@@ -1,0 +1,121 @@
+/*
+Copyright (C) 2023-2026 QuantumNous
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU Affero General Public License as
+published by the Free Software Foundation, either version 3 of the
+License, or (at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+GNU Affero General Public License for more details.
+
+You should have received a copy of the GNU Affero General Public License
+along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+For commercial licensing, please contact support@quantumnous.com
+*/
+/* Keep user-selected presets and corner sizes in control. */
+body:not([data-theme-preset]):has(.sd-console-shell) {
+  --foreground: #18243b;
+  --card-foreground: var(--foreground);
+  --muted-foreground: #586a86;
+  --muted: #f3f6fb;
+  --border: #e1e8f4;
+  --input: #dce4f1;
+  --primary: #255cf4;
+  --primary-foreground: #fff;
+  --ring: #5586ff;
+  --accent: #eef4ff;
+  --accent-foreground: #1d4fd0;
+  --sidebar: #f6f9ff;
+  --sidebar-foreground: #354762;
+  --sidebar-accent: #e5eeff;
+  --sidebar-accent-foreground: #2155dc;
+  --sidebar-border: var(--border);
+  --sidebar-primary: var(--primary);
+}
+.dark body:not([data-theme-preset]):has(.sd-console-shell) {
+  --background: #101a2c;
+  --foreground: #e9f1ff;
+  --card: #131f33;
+  --muted-foreground: #a1b2ce;
+  --muted: #1b2a43;
+  --border: #253753;
+  --input: #32486a;
+  --primary: #376af4;
+  --accent: #20375c;
+  --accent-foreground: #bbd3ff;
+  --sidebar: #0b1424;
+  --sidebar-foreground: #c3d1ea;
+  --sidebar-accent: #1b3258;
+  --sidebar-accent-foreground: #a9c9ff;
+}
+.sd-console-shell {
+  --app-header-height: 3.75rem;
+  background:
+    radial-gradient(
+      ellipse 70% 55% at 72% 0%,
+      color-mix(in srgb, var(--primary) 6%, transparent),
+      transparent
+    ),
+    var(--sidebar);
+}
+body:not([data-theme-radius]) .sd-console-shell {
+  --radius: 0.72rem;
+}
+.sd-console-shell > header {
+  background: color-mix(in srgb, var(--background) 88%, transparent);
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(16px);
+}
+.sd-console-shell > header nav a {
+  font-weight: 500;
+}
+.sd-console-shell > header nav a:hover,
+.sd-console-shell > header nav a[data-status='active'] {
+  color: var(--sidebar-accent-foreground);
+}
+.sd-console-shell [data-slot='sidebar-inner'] {
+  background: transparent;
+}
+.sd-console-shell [data-slot='sidebar-group-label'] {
+  color: var(--muted-foreground);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+}
+.sd-console-shell [data-slot='sidebar-menu-button'][data-size='default'] {
+  min-height: 36px;
+  gap: 10px;
+}
+.sd-console-shell [data-slot='sidebar-menu-button'][data-active='true'] {
+  background: var(--sidebar-accent);
+  color: var(--sidebar-accent-foreground);
+  font-weight: 600;
+}
+.sd-console-shell [data-slot='sidebar-inset'] {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--background) 92%, transparent),
+    var(--background) 22rem
+  );
+  box-shadow:
+    0 0 0 1px var(--border),
+    0 10px 36px #15345d08;
+}
+.sd-console-shell [data-slot='sidebar-inset'] .border.shadow-xs,
+.sd-console-shell [data-slot='sidebar-inset'] .border.shadow-sm {
+  box-shadow: 0 5px 18px #15345d08;
+}
+.sd-console-shell [data-slot='button'].bg-primary {
+  box-shadow: 0 3px 10px color-mix(in srgb, var(--primary) 15%, transparent);
+}
+@media (max-width: 767px) {
+  .sd-console-shell {
+    --app-header-height: 3.5rem;
+  }
+  .sd-console-shell > header a[aria-label] {
+    gap: 6px;
+  }
+}

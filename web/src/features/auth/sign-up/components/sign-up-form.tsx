@@ -280,7 +280,11 @@ export function SignUpForm({
             <FormItem>
               <FormLabel>{t('Username')}</FormLabel>
               <FormControl>
-                <Input placeholder={t('Enter your username')} {...field} />
+                <Input
+                  autoComplete='username'
+                  placeholder={t('Enter your username')}
+                  {...field}
+                />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -294,7 +298,11 @@ export function SignUpForm({
           render={({ field }) => (
             <FormItem>
               <FormLabel>{t('Password')}</FormLabel>
-              <FormControl describedBy='sign-up-password-strength'>
+              <FormControl
+                describedBy={
+                  passwordValue ? 'sign-up-password-strength' : undefined
+                }
+              >
                 <PasswordInput
                   placeholder={t('Enter password (8–128 characters)')}
                   autoComplete='new-password'
@@ -302,6 +310,7 @@ export function SignUpForm({
                 />
               </FormControl>
               <PasswordStrength
+                quietWhenEmpty
                 id='sign-up-password-strength'
                 value={passwordValue}
               />

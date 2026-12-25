@@ -26,8 +26,12 @@ import { useTheme } from '@/context/theme-provider'
 import { isLikelyHtml } from '@/lib/content-format'
 import { useAuthStore } from '@/stores/auth-store'
 
-import { CTA, Features, Hero, HowItWorks, Stats } from './components'
+import { HomeSections } from './components/home-sections'
+import { Hero } from './components/sections/hero'
 import { useHomePageContent } from './hooks'
+
+import '@/styles/home.css'
+import { brand } from './public-brand'
 
 export function Home() {
   const { i18n, t } = useTranslation()
@@ -121,13 +125,21 @@ export function Home() {
   }
 
   return (
-    <PublicLayout showMainContainer={false}>
+    <div className='gateway-home'>
       <Hero isAuthenticated={isAuthenticated} />
-      <Stats />
-      <Features />
-      <HowItWorks />
-      <CTA isAuthenticated={isAuthenticated} />
-      <Footer />
-    </PublicLayout>
+      <HomeSections />
+      <Footer
+        {...brand}
+        columns={[
+          {
+            title: t('Docs'),
+            links: [
+              { text: t('Get started'), href: '/docs' },
+              { text: t('Model Square'), href: '/pricing' },
+            ],
+          },
+        ]}
+      />
+    </div>
   )
 }

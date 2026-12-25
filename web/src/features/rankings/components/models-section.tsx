@@ -164,7 +164,7 @@ export function ModelsSection(props: ModelsSectionProps) {
   }, [chartGridColor, chartTextColor, orderedPoints, t])
 
   return (
-    <section className='bg-card overflow-hidden rounded-lg border'>
+    <section className='directory-panel bg-card overflow-hidden rounded-lg border'>
       {/* Chart block ----------------------------------------------------- */}
       <header className='flex items-start justify-between gap-4 px-5 py-4'>
         <div className='min-w-0 flex-1'>
@@ -187,7 +187,7 @@ export function ModelsSection(props: ModelsSectionProps) {
       </header>
 
       <div className='px-5 pb-5'>
-        <div className='h-60 sm:h-72'>
+        <div className='directory-chart h-60 sm:h-72'>
           {themeReady && spec ? (
             <VChart
               key={`models-history-${resolvedTheme}-${props.period}`}
@@ -199,7 +199,8 @@ export function ModelsSection(props: ModelsSectionProps) {
               option={VCHART_OPTION}
             />
           ) : (
-            <div className='text-muted-foreground/80 flex h-full items-center justify-center text-xs'>
+            <div className='directory-empty-chart'>
+              <BarChart3 aria-hidden size={24} strokeWidth={1.6} />
               {t('No history data available')}
             </div>
           )}

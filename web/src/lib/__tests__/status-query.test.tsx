@@ -22,6 +22,7 @@ import type { ReactNode } from 'react'
 import { afterEach, beforeEach, describe, expect, test } from 'vitest'
 
 import { useStatus } from '@/hooks/use-status'
+import { useTopNavLinks } from '@/hooks/use-top-nav-links'
 import { api } from '@/lib/api'
 import {
   getModuleAccessForGuard,
@@ -29,6 +30,8 @@ import {
 } from '@/lib/nav-modules'
 import {
   STATUS_QUERY_KEY,
+  STATUS_STORAGE_KEY,
+  readCachedStatus,
   ensureStatus,
   statusQueryOptions,
 } from '@/lib/status-query'
@@ -262,4 +265,56 @@ describe('module guard status freshness', () => {
       })
     }
   )
+})
+
+describe('console site defaults', () => {
+  test('applies SDReel branding to old snapshots and refreshed status', async () => {
+    window.localStorage.setItem(
+      STATUS_STORAGE_KEY,
+      JSON.stringify({ system_name: 'New API', logo: '/logo.png' })
+    )
+    expect(readCachedStatus()).toMatchObject({
+      system_name: 'SDReel',
+      logo: '/sdreel.svg',
+    })
+    stubStatusEndpoint('New API')
+    const client = createQueryClient()
+    await ensureStatus(client)
+    expect(useSystemConfigStore.getState().config).toMatchObject({
+      systemName: 'SDReel',
+      logo: '/sdreel.svg',
+    })
+  })
+  test.each([
+    'https://docs.newapi.pro',
+    'https://docs.newapi.pro/installation/',
+    '/docs',
+    '',
+  ])('routes %s to the local model docs', (docs_link) => {
+    const client = createQueryClient()
+    client.setQueryData(STATUS_QUERY_KEY, { docs_link })
+    const hook = renderHook(() => useTopNavLinks(), {
+      wrapper: wrapper(client),
+    })
+    expect(hook.result.current).toContainEqual({ title: 'Docs', href: '/docs' })
+  })
+  test('respects a custom name, logo and documentation host', () => {
+    const client = createQueryClient()
+    const custom = {
+      system_name: 'Company',
+      logo: '/custom.svg',
+      docs_link: 'https://docs.example.com',
+    }
+    window.localStorage.setItem(STATUS_STORAGE_KEY, JSON.stringify(custom))
+    expect(readCachedStatus()).toEqual(custom)
+    client.setQueryData(STATUS_QUERY_KEY, custom)
+    const hook = renderHook(() => useTopNavLinks(), {
+      wrapper: wrapper(client),
+    })
+    expect(hook.result.current).toContainEqual({
+      title: 'Docs',
+      href: custom.docs_link,
+      external: true,
+    })
+  })
 })

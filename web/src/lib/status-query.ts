@@ -103,12 +103,25 @@ export function mapStatusDataToConfig(
   }
 }
 
+// Apply the site defaults before either a cached or a fresh status reaches
+// the tab title, navigation, or persisted system configuration.
+function withSiteDefaults(status: StatusData | null): StatusData | null {
+  if (!status) return null
+  const name = status.system_name
+  const logo = status.logo
+  return {
+    ...status,
+    system_name: !name || name === 'New API' ? DEFAULT_SYSTEM_NAME : name,
+    logo: !logo || logo === '/logo.png' ? DEFAULT_LOGO : logo,
+  }
+}
+
 /** Read the last known status from localStorage (survives reload, may be stale). */
 export function readCachedStatus(): StatusData | null {
   try {
     if (typeof window === 'undefined') return null
     const raw = window.localStorage.getItem(STATUS_STORAGE_KEY)
-    return raw ? (JSON.parse(raw) as StatusData) : null
+    return raw ? withSiteDefaults(JSON.parse(raw) as StatusData) : null
   } catch {
     return null
   }
@@ -132,7 +145,7 @@ function writeCachedStatus(status: StatusData | null): void {
  * and writing the localStorage snapshot — so consumers never repeat either one.
  */
 async function fetchStatus(): Promise<StatusData | null> {
-  const status = (await getStatus()) as StatusData | null
+  const status = withSiteDefaults(await getStatus())
 
   if (status) {
     try {

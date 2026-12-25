@@ -227,3 +227,33 @@ it.each([
     )
   }
 )
+
+it('links registration to the public site and the local model guides', async () => {
+  await renderAuthPage(SignUp, { register_enabled: true })
+  expect(screen.getByRole('link', { name: 'SDReel' })).toHaveAttribute(
+    'href',
+    '/'
+  )
+  expect(screen.getByRole('link', { name: 'Docs' })).toHaveAttribute(
+    'href',
+    '/docs'
+  )
+  expect(screen.getByRole('link', { name: 'Sign in' })).toHaveAttribute(
+    'href',
+    '/sign-in'
+  )
+})
+
+it('shows the strength guide only while a new password is present', async () => {
+  const user = userEvent.setup()
+  await renderAuthPage(SignUp, { register_enabled: true })
+  const password = screen.getByLabelText('Password')
+  expect(screen.queryByRole('meter')).toBeNull()
+  await user.type(password, 'example')
+  expect(screen.getByRole('meter')).toBeVisible()
+  expect(password.getAttribute('aria-describedby')).toContain(
+    'sign-up-password-strength'
+  )
+  await user.clear(password)
+  expect(screen.queryByRole('meter')).toBeNull()
+})

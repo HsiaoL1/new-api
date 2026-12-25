@@ -56,7 +56,12 @@ export function useTopNavLinks(): TopNavLink[] {
   }, [status])
 
   // Documentation link (may be external)
-  const docsLink: string | undefined = status?.docs_link as string | undefined
+  const docsLink =
+    typeof status?.docs_link === 'string' ? status.docs_link.trim() : ''
+  const useLocalDocs =
+    !docsLink ||
+    docsLink === '/docs' ||
+    /^https?:\/\/docs\.newapi\.pro(?:[/?#]|$)/i.test(docsLink)
 
   const isAuthed = !!auth?.user
 
@@ -88,7 +93,7 @@ export function useTopNavLinks(): TopNavLink[] {
 
   // Docs (supports external links)
   if (modules?.docs !== false) {
-    if (docsLink) {
+    if (!useLocalDocs) {
       links.push({ title: t('Docs'), href: docsLink, external: true })
     } else {
       links.push({ title: t('Docs'), href: '/docs' })

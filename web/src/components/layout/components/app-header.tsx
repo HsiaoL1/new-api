@@ -16,11 +16,15 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
+import { Link } from '@tanstack/react-router'
+import { BookOpen } from 'lucide-react'
+
 import { ConfigDrawer } from '@/components/config-drawer'
 import { LanguageSwitcher } from '@/components/language-switcher'
 import { NotificationPopover } from '@/components/notification-popover'
 import { ProfileDropdown } from '@/components/profile-dropdown'
 import { Search } from '@/components/search'
+import { Button } from '@/components/ui/button'
 import { SystemUpdateAction } from '@/features/system-update/system-update-action'
 import { useNotifications } from '@/hooks/use-notifications'
 import { useTopNavLinks } from '@/hooks/use-top-nav-links'
@@ -108,6 +112,8 @@ export function AppHeader({
   const dynamicLinks = useTopNavLinks()
   const links = dynamicLinks.length > 0 ? dynamicLinks : navLinks
 
+  const docs = links.find((link) => link.href === '/docs' || link.external)
+
   // Notifications hook
   const notifications = useNotifications()
 
@@ -125,9 +131,32 @@ export function AppHeader({
       {rightContent ?? (
         <div className='ms-auto flex shrink-0 items-center gap-1 sm:gap-2'>
           {showTopNav && (
-            <div className='me-1 hidden lg:block'>
-              <TopNav links={links} />
-            </div>
+            <>
+              <div className='me-1 hidden lg:block'>
+                <TopNav links={links} />
+              </div>
+              {docs && (
+                <Button
+                  className='lg:hidden'
+                  size='icon'
+                  variant='ghost'
+                  aria-label={docs.title}
+                  render={
+                    docs.external ? (
+                      <a
+                        href={docs.href}
+                        target='_blank'
+                        rel='noopener noreferrer'
+                      />
+                    ) : (
+                      <Link to='/docs' />
+                    )
+                  }
+                >
+                  <BookOpen />
+                </Button>
+              )}
+            </>
           )}
           {showSearch && (
             <Search className='w-8 flex-none [&>span]:hidden sm:[&>span]:inline' />

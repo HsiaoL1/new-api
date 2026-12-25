@@ -90,6 +90,7 @@ export function PricingTable(props: PricingTableProps) {
   return (
     <div className='space-y-4'>
       <DataTableView
+        containerClassName='directory-panel'
         table={table}
         isLoading={isLoading}
         emptyTitle={t('No Models Found')}
