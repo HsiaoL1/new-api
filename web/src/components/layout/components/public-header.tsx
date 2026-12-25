@@ -28,6 +28,7 @@ import { ThemeSwitch } from '@/components/theme-switch'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { SystemUpdateAction } from '@/features/system-update/system-update-action'
+import { useMediaQuery } from '@/hooks/use-media-query'
 import { useNotifications } from '@/hooks/use-notifications'
 import { useSystemConfig } from '@/hooks/use-system-config'
 import { useTopNavLinks } from '@/hooks/use-top-nav-links'
@@ -47,6 +48,7 @@ type AuthPromptTarget = {
 
 export interface PublicHeaderProps {
   navLinks?: TopNavLink[]
+  activeHref?: string
   mobileLinks?: TopNavLink[]
   navContent?: React.ReactNode
   showThemeSwitch?: boolean
@@ -55,6 +57,7 @@ export interface PublicHeaderProps {
   siteName?: string
   homeUrl?: string
   leftContent?: React.ReactNode
+  showMobileNotifications?: boolean
   rightContent?: React.ReactNode
   showNavigation?: boolean
   showAuthButtons?: boolean
@@ -98,6 +101,21 @@ export function PublicHeader(props: PublicHeaderProps) {
   const isAuthenticated = !!user
   const displaySiteName = customSiteName || systemName
   const links = dynamicLinks.length > 0 ? dynamicLinks : navLinks
+
+  const desktop = useMediaQuery('(min-width: 64rem)')
+  const mobileNotification = props.showMobileNotifications && !desktop
+  const notification = showNotifications && (
+    <NotificationPopover
+      open={notifications.popoverOpen}
+      onOpenChange={notifications.setPopoverOpen}
+      unreadCount={notifications.unreadCount}
+      activeTab={notifications.activeTab}
+      onTabChange={notifications.setActiveTab}
+      notice={notifications.notice}
+      announcements={notifications.announcements}
+      loading={notifications.loading}
+    />
+  )
 
   let logoContent: ReactNode = (
     <HeaderLogo
@@ -240,7 +258,7 @@ export function PublicHeader(props: PublicHeaderProps) {
             {/* Desktop nav */}
             <div className='hidden min-w-0 items-center gap-0.5 lg:flex'>
               {links.map((link) => {
-                const isActive = pathname === link.href
+                const isActive = (props.activeHref ?? pathname) === link.href
                 if (link.external) {
                   return (
                     <a
@@ -267,6 +285,9 @@ export function PublicHeader(props: PublicHeaderProps) {
                     to={link.href}
                     title={t(link.title)}
                     disabled={link.disabled}
+                    aria-current={
+                      props.activeHref && isActive ? 'location' : undefined
+                    }
                     onClick={(event) => handleNavLinkClick(event, link)}
                     className={cn(
                       'min-w-0 truncate rounded-lg px-3 py-1.5 text-sm font-medium transition-colors duration-200',
@@ -289,18 +310,7 @@ export function PublicHeader(props: PublicHeaderProps) {
 
               {showLanguageSwitcher && <LanguageSwitcher />}
               {showThemeSwitch && <ThemeSwitch />}
-              {showNotifications && (
-                <NotificationPopover
-                  open={notifications.popoverOpen}
-                  onOpenChange={notifications.setPopoverOpen}
-                  unreadCount={notifications.unreadCount}
-                  activeTab={notifications.activeTab}
-                  onTabChange={notifications.setActiveTab}
-                  notice={notifications.notice}
-                  announcements={notifications.announcements}
-                  loading={notifications.loading}
-                />
-              )}
+              {!mobileNotification && notification}
 
               {showAuthButtons && (
                 <>
@@ -312,6 +322,7 @@ export function PublicHeader(props: PublicHeaderProps) {
 
             {/* Mobile: compact actions + hamburger */}
             <div className='flex shrink-0 items-center gap-2 lg:hidden'>
+              {mobileNotification && notification}
               {showThemeSwitch && <ThemeSwitch />}
               {showAuthButtons && !loading && isAuthenticated && (
                 <ProfileDropdown />
@@ -322,6 +333,7 @@ export function PublicHeader(props: PublicHeaderProps) {
                 size='icon'
                 className='size-9'
                 onClick={() => setMobileOpen((v) => !v)}
+                aria-expanded={mobileOpen}
                 aria-label={t('Toggle navigation menu')}
               >
                 <div className='relative size-4'>
@@ -352,6 +364,7 @@ export function PublicHeader(props: PublicHeaderProps) {
 
       {/* Mobile full-screen overlay */}
       <div
+        inert={!mobileOpen}
         className={cn(
           'bg-background/98 fixed inset-0 z-40 backdrop-blur-2xl transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] lg:pointer-events-none lg:hidden',
           mobileOpen
@@ -360,9 +373,10 @@ export function PublicHeader(props: PublicHeaderProps) {
         )}
       >
         <div className='flex h-full flex-col justify-between px-8 pt-20 pb-10'>
-          <nav className='flex flex-col gap-1'>
+          <nav className='flex min-h-0 flex-col gap-1 overflow-auto'>
+            {showLanguageSwitcher && <LanguageSwitcher />}
             {links.map((link, i) => {
-              const isActive = pathname === link.href
+              const isActive = (props.activeHref ?? pathname) === link.href
               const linkClassName = cn(
                 'flex items-center gap-3 py-3 text-base font-medium tracking-tight transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]',
                 mobileOpen
@@ -396,6 +410,9 @@ export function PublicHeader(props: PublicHeaderProps) {
                   key={`${link.title}:${link.href}`}
                   to={link.href}
                   disabled={link.disabled}
+                  aria-current={
+                    props.activeHref && isActive ? 'location' : undefined
+                  }
                   onClick={(event) => handleNavLinkClick(event, link, true)}
                   className={linkClassName}
                   style={transitionStyle}

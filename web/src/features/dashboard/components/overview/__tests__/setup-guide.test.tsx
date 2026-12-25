@@ -107,6 +107,20 @@ async function renderOverview() {
 }
 
 describe('overview setup guide', () => {
+  it('stacks setup and request preview until the console content fits two columns', async () => {
+    useAuthStore
+      .getState()
+      .auth.setUser({ id: 1, username: 'new-user', role: 1 })
+    await renderOverview()
+    const preview = await screen.findByText('First API request')
+    const guide = preview.closest('.grid')
+    expect(guide).toHaveClass(
+      'grid-cols-1',
+      '@3xl/content:grid-cols-[minmax(0,1fr)_46%]'
+    )
+    expect(guide).toContainElement(screen.getByRole('list'))
+  })
+
   it('shows usage first and only a header entry when setup is complete', async () => {
     await renderOverview()
 

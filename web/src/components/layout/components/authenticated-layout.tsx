@@ -16,25 +16,34 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
+import { useTranslation } from 'react-i18next'
+
 import { CommandMenu } from '@/components/command-menu'
+import { ConfigDrawer } from '@/components/config-drawer'
 import { AnimatedOutlet } from '@/components/page-transition'
+import { Search } from '@/components/search'
 import { SkipToMain } from '@/components/skip-to-main'
-import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar'
+import {
+  SidebarInset,
+  SidebarProvider,
+  SidebarTrigger,
+} from '@/components/ui/sidebar'
 import { LayoutProvider } from '@/context/layout-provider'
 import { SearchProvider } from '@/context/search-provider'
 import { getCookie } from '@/lib/cookies'
-import { cn } from '@/lib/utils'
 import { useAuthStore } from '@/stores/auth-store'
 
+import '@/styles/sd-surface.css'
 import '@/styles/console.css'
-import { AppHeader } from './app-header'
 import { AppSidebar } from './app-sidebar'
+import { PublicHeader } from './public-header'
 
 type AuthenticatedLayoutProps = {
   children?: React.ReactNode
 }
 
 export function AuthenticatedLayout(props: AuthenticatedLayoutProps) {
+  const { t } = useTranslation()
   const defaultOpen = getCookie('sidebar_state') !== 'false'
   const signedIn = useAuthStore((s) => !!s.auth.user)
   // Unmount pages on sign-out, otherwise their queries refetch and toast "Session expired!" / "invalid access token"
@@ -45,23 +54,26 @@ export function AuthenticatedLayout(props: AuthenticatedLayoutProps) {
       <SearchProvider>
         <SidebarProvider
           defaultOpen={defaultOpen}
-          className='sd-console-shell flex-col'
+          className='sd-surface sd-console-shell relative flex-col'
         >
           <SkipToMain />
-          <AppHeader />
-          <div className='flex min-h-0 w-full flex-1'>
-            <AppSidebar />
-            <SidebarInset
-              id='content'
-              className={cn(
-                '@container/content',
-                'h-[calc(100svh-var(--app-header-height,0px))]',
-                'min-h-0 overflow-hidden',
-                'peer-data-[variant=inset]:h-[calc(100svh-var(--app-header-height,0px)-(var(--spacing)*4))]'
-              )}
-            >
-              {props.children ?? <AnimatedOutlet />}
-            </SidebarInset>
+          <PublicHeader activeHref='/dashboard' showMobileNotifications />
+          <div className='sd-workspace'>
+            <div className='sd-console-toolbar'>
+              <SidebarTrigger className='size-9' />
+              <h1>{t('Console')}</h1>
+              <Search className='sd-console-search' />
+              <ConfigDrawer />
+            </div>
+            <div className='flex min-h-0 flex-1'>
+              <AppSidebar />
+              <SidebarInset
+                id='content'
+                className='@container/content min-h-0 min-w-0 overflow-hidden'
+              >
+                {props.children ?? <AnimatedOutlet />}
+              </SidebarInset>
+            </div>
           </div>
         </SidebarProvider>
         <CommandMenu />

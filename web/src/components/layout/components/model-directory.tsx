@@ -22,6 +22,7 @@ import { brand, usePublicBrand } from '@/features/home/public-brand'
 
 import { PublicLayout } from './public-layout'
 
+import '@/styles/sd-surface.css'
 import '@/styles/model-directory.css'
 
 export function ModelDirectory({
@@ -33,7 +34,7 @@ export function ModelDirectory({
 }) {
   usePublicBrand(`${title} · ${brand.name}`)
   return (
-    <PublicLayout showMainContainer={false} className='sd-directory'>
+    <PublicLayout showMainContainer={false} className='sd-surface sd-directory'>
       {children}
     </PublicLayout>
   )

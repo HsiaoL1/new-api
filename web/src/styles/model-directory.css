@@ -16,118 +16,6 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-:is(.sd-directory, .directory-filters) {
-  --background: #fff;
-  --foreground: #192339;
-  --muted-foreground: #596c8d;
-  --border: #dee8f8;
-  --input: var(--border);
-  --primary: #255cf4;
-  --primary-foreground: #fff;
-  --accent: #edf4ff;
-  --accent-foreground: #1b51df;
-  --secondary: var(--accent);
-  --secondary-foreground: var(--accent-foreground);
-  --muted: #f3f7fd;
-  --card: var(--background);
-  --card-foreground: var(--foreground);
-  --ring: #6592ff;
-  --dir-sky: #edf4ff;
-  --dir-mint: #e6f8f8;
-  --dir-shadow: 0 9px 28px #23477f0a;
-  --dir-link: #2457ed;
-  color: var(--foreground);
-}
-.sd-directory {
-  background:
-    radial-gradient(ellipse 55% 440px at 30% 6%, var(--dir-sky), transparent),
-    radial-gradient(ellipse 44% 420px at 80% 8%, var(--dir-mint), transparent),
-    var(--background);
-}
-.dark :is(.sd-directory, .directory-filters) {
-  --background: #0c1424;
-  --card: #111d32;
-  --foreground: #eef5ff;
-  --muted-foreground: #a5b7d6;
-  --border: #263a58;
-  --muted: #182944;
-  --accent: #1c355a;
-  --accent-foreground: #aaccff;
-  --dir-link: #91baff;
-  --dir-sky: #102649;
-  --dir-mint: #0b303b;
-}
-.sd-directory:before {
-  content: '';
-  position: absolute;
-  top: 0;
-  inset-inline: 0;
-  height: 520px;
-  pointer-events: none;
-  background-image:
-    linear-gradient(var(--border) 1px, transparent 1px),
-    linear-gradient(90deg, var(--border) 1px, transparent 1px);
-  background-size: 64px 64px;
-  background-position: center top;
-  opacity: 0.44;
-  mask-image: radial-gradient(ellipse 68% 60% at 50% 38%, #000, transparent);
-}
-.sd-directory > header {
-  background: color-mix(in srgb, var(--background) 88%, transparent);
-  border-bottom: 1px solid var(--border);
-  backdrop-filter: blur(18px);
-}
-.sd-directory > header > div {
-  max-width: 1248px;
-  width: 96%;
-  padding: 0;
-}
-.sd-directory > header nav {
-  height: 72px;
-  padding: 0;
-  border-radius: 0;
-  box-shadow: none;
-  background: none;
-  backdrop-filter: none;
-}
-.sd-directory > header nav a[href='/']:has(img) {
-  font-size: 16px;
-  gap: 12px;
-}
-.sd-directory > header nav a[href='/'] > div {
-  width: 44px;
-  height: 44px;
-  padding: 5px;
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  background: linear-gradient(var(--background), var(--muted));
-  box-shadow: var(--dir-shadow);
-}
-.sd-directory > header nav a[href='/'] img {
-  border-radius: 9px;
-}
-.sd-directory > header nav a[href='/'] span {
-  font-size: 16px;
-}
-.sd-directory > header nav a[data-status='active'] {
-  color: var(--dir-link);
-  background: var(--accent);
-  border-radius: 100px;
-}
-.sd-directory > header nav a[href='/sign-in'] {
-  height: 40px;
-  border-radius: 100px;
-  background: linear-gradient(120deg, #2656fc, #185fff 62%, #00b6cf);
-  font-size: 14px;
-  padding-inline: 22px;
-}
-.sd-directory > header nav button {
-  border: 1px solid var(--border);
-  border-radius: 50%;
-  background: var(--card);
-  box-shadow: var(--dir-shadow);
-  margin-inline: 2px;
-}
 .directory-content {
   position: relative;
   width: min(1248px, 96%);
@@ -373,20 +261,8 @@ For commercial licensing, please contact support@quantumnous.com
   border-radius: 15px;
 }
 @media (max-width: 767px) {
-  .sd-directory > header > div,
   .directory-content {
     width: 93%;
-  }
-  .sd-directory > header nav {
-    height: 64px;
-  }
-  .sd-directory > header nav a[href='/'] > div {
-    width: 38px;
-    height: 38px;
-    padding: 3px;
-  }
-  .sd-directory > header nav button {
-    margin-inline: 0;
   }
   .directory-content {
     padding: 98px 0 44px;
