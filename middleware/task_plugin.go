@@ -192,6 +192,24 @@ func PrepareTaskPluginRoute() gin.HandlerFunc {
 		}
 		bodyObject, _ := requestContext.Body.(map[string]any)
 		bodyKind, _ := bodyObject["kind"].(string)
+		if strings.HasSuffix(c.Request.URL.Path, "/api/v3/contents/generations/tasks") && c.Request.Method == "POST" {
+			input, _ := bodyObject["value"].(map[string]any)
+			name, _ := input["model"].(string)
+			if v := input["callback_url"]; v != nil && strings.HasPrefix(name, "doubao-seedance-2.") {
+				hook, _ := v.(string)
+				if !service.ValidSeedanceHook(hook) {
+					abortTaskPluginRouteErrorDetail(c, 400, "callback_url must use public HTTPS")
+					return
+				}
+				c.Set("sdreel_hook", hook)
+				delete(input, "callback_url")
+				requestContext.BodyText, err = common.Marshal(input)
+				if err != nil {
+					abortTaskPluginRouteError(c, 400)
+					return
+				}
+			}
+		}
 		// Submit routes hand JSON and multipart bodies to the decoder, which
 		// rejects the kinds its vendor format does not use. A route scoped to
 		// models reads the model from a JSON body, so it takes JSON only.
@@ -323,6 +341,16 @@ func PrepareTaskPluginRoute() gin.HandlerFunc {
 				return
 			}
 			if query != nil {
+				if query.binding.Plugin.Meta.Key == "doubao" && query.binding.Route.Render == "taskStatus" && len(query.ids) == 1 {
+					if row := query.found[query.ids[0]]; row != nil && strings.HasPrefix(row.Properties.OriginModelName, "doubao-seedance-2.") {
+						if row.PrivateData.TokenId != c.GetInt("token_id") || row.Group != c.GetString("group") {
+							abortTaskPluginRouteError(c, 404)
+							return
+						}
+						c.AbortWithStatusJSON(200, service.SeedanceView(row))
+						return
+					}
+				}
 				pinned.Plugin, pinned.Route = query.binding.Plugin, query.binding.Route
 				requestContext.Params = pluginruntime.RouteParams(c.Params, pinned.Route)
 				c.Set(pluginruntime.ContextKeyPinnedRoute, pinned)

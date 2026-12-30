@@ -778,6 +778,13 @@ func executeTaskSubmissionWith(
 	task := model.InitTask(result.Platform, relayInfo)
 	task.PrivateData.Execution = service.TaskExecutionSnapshotFromContext(c)
 	task.PrivateData.UpstreamTaskID = result.UpstreamTaskID
+	if hook := c.GetString("sdreel_hook"); hook != "" {
+		task.PrivateData.SeedanceHook = hook
+		task.HookDue = task.CreatedAt
+		if task.HookDue <= 0 {
+			task.HookDue = 1
+		}
+	}
 	task.PrivateData.BillingSource = relayInfo.BillingSource
 	task.PrivateData.SubscriptionId = relayInfo.SubscriptionId
 	task.PrivateData.TokenId = relayInfo.TokenId

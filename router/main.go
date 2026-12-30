@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"github.com/QuantumNous/new-api/common"
+	"github.com/QuantumNous/new-api/controller"
 	"github.com/QuantumNous/new-api/middleware"
 
 	"github.com/gin-gonic/gin"
@@ -22,6 +23,9 @@ func SetRouter(router *gin.Engine, assets WebAssets) {
 	credentials.POST("", assetgw.Credentials)
 	credentials.GET("", assetgw.Credentials)
 	credentials.DELETE("/:ak", assetgw.Credentials)
+	video := router.Group("/api/v3/contents/generations/tasks", middleware.GlobalAPIRateLimit(), middleware.TokenAuth())
+	video.GET("", controller.ListSeedance)
+	video.DELETE("/:task_id", controller.CancelSeedance)
 	SetApiRouter(router)
 	SetDashboardRouter(router)
 	SetRelayRouter(router)

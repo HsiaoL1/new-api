@@ -692,11 +692,31 @@ for (let i=0; i<90; i++) {
         )
       ),
       section(
-        lang('列表、取消与回调', 'List, cancel and callbacks'),
+        lang('查询任务列表', 'List tasks'),
         lang(
-          '当前仅开放创建与单查。请自行记录任务 ID，暂不传 callback_url。',
-          'Only creation and lookup are enabled. Keep your IDs and omit callback_url.'
-        )
+          '仅返回当前令牌的任务。page_num 从 1 开始，每页最多 100 条。可选 filter.model、filter.status、filter.service_tier 和可重复的 filter.task_ids。',
+          'Lists tasks for this key only. Pages start at 1 and hold up to 100 items. Filter by filter.model, filter.status, filter.service_tier or repeated filter.task_ids.'
+        ),
+        request(path + '?page_num=1&page_size=10&filter.status=succeeded')
+      ),
+      section(
+        lang('取消排队任务', 'Cancel a queued job'),
+        lang(
+          '仅尝试取消尚未开始的任务。409 表示当前无法取消，202 表示等待确认，请继续查询。已完成的任务不会因此删除。',
+          'Only pending jobs can be cancelled. A 409 means unavailable, 202 means pending confirmation. Continue polling. Completed results are retained.'
+        ),
+        request(path + '/$TASK_ID') + ' -X DELETE'
+      ),
+      section(
+        lang('完成回调', 'Completion webhook'),
+        lang(
+          '创建时传 callback_url，使用公开 HTTPS 地址（443）。平台向该地址 POST 最终任务状态，以任务 id 去重。返回 2xx 确认，投递失败共尝试三次。回调仅作通知，业务处理前请用原令牌查询核对。',
+          'Send a public HTTPS callback_url on port 443. We POST final status up to three times until a 2xx acknowledgement. Deduplicate by id and verify with the original key before acting.'
+        ),
+        request(path, {
+          ...payload,
+          callback_url: 'https://example.com/hooks/video',
+        })
       ),
     ],
     'api'
@@ -815,8 +835,8 @@ DeleteAssetGroup  {"Id":"GROUP_ID"}`
       section(
         lang('入库、查询与引用', 'Create, poll and reference'),
         lang(
-          '创建素材后轮询 GetAsset，等到 Active 后使用 asset://素材ID。临时预览链接可能失效。旧站素材尚未迁移。',
-          'Poll GetAsset until Active and use asset://ID. Preview links can expire. Legacy assets have not migrated.'
+          '参考图片高度请控制在 300–6000 像素。创建素材后轮询 GetAsset，等到 Active 后使用 asset://素材ID。临时预览链接可能失效。旧站素材尚未迁移。',
+          'Use images 300–6000 pixels tall. Poll GetAsset until Active and use asset://ID. Preview links can expire. Legacy assets have not migrated.'
         )
       ),
     ],
