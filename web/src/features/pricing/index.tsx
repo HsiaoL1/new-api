@@ -25,7 +25,9 @@ import {
   ModelDirectory,
 } from '@/components/layout/components/model-directory'
 import { PageTransition } from '@/components/page-transition'
+import { useStatus } from '@/hooks/use-status'
 
+import { catalog, parseDisplay } from './catalog'
 import {
   LoadingSkeleton,
   EmptyState,
@@ -39,8 +41,7 @@ import {
 import { EXCLUDED_GROUPS, VIEW_MODES } from './constants'
 import { useFilters } from './hooks/use-filters'
 import { usePricingData } from './hooks/use-pricing-data'
-import { seedance } from './seedance'
-import { SeedanceCatalog } from './seedance-catalog'
+import { ModelCatalog } from './model-catalog'
 
 export function Pricing() {
   const { t } = useTranslation()
@@ -155,11 +156,10 @@ export function Pricing() {
     )
   }
 
-  const catalog = seedance.filter(({ id, name, sizes }) =>
-    (id + ' Seedance ' + name + ' ' + sizes + ' ' + t('Video'))
-      .toLowerCase()
-      .includes(searchInput.trim().toLowerCase())
-  )
+  const [rates, setRates] = useState(false)
+  const { status } = useStatus()
+  const items = catalog(models, parseDisplay(status?.CatalogDisplay))
+  const accountView = rates && models.length > 0
   if (isLoading) {
     return (
       <ModelDirectory title={t('Model Square')}>
@@ -179,10 +179,7 @@ export function Pricing() {
             <>
               <Layers size={14} />
               {t('{{count}} models in the catalog', {
-                count: new Set([
-                  ...models.map((m) => m.model_name),
-                  ...seedance.map((m) => m.id),
-                ]).size,
+                count: items.length,
               })}
             </>
           }
@@ -199,13 +196,31 @@ export function Pricing() {
           />
         </DirectoryHero>
 
-        <SeedanceCatalog items={catalog} />
         {models.length > 0 && (
-          <h2 className='mb-4 text-lg font-semibold'>
-            {t('Your available models and rates')}
-          </h2>
+          <div className='mb-5 flex justify-center gap-2 text-sm'>
+            {[false, true].map((account) => (
+              <button
+                type='button'
+                key={String(account)}
+                aria-pressed={account === rates}
+                className='bg-card aria-pressed:bg-primary aria-pressed:text-primary-foreground cursor-pointer rounded-full border px-4 py-2'
+                onClick={() => setRates(account)}
+              >
+                {account
+                  ? t('Your available models and rates')
+                  : t('Model catalog')}
+              </button>
+            ))}
+          </div>
         )}
-        {(models.length > 0 || !catalog.length) && (
+        {!accountView ? (
+          <ModelCatalog
+            items={items}
+            search={searchInput}
+            clear={clearSearch}
+            open={handleModelClick}
+          />
+        ) : (
           <div className='grid gap-5 xl:grid-cols-[268px_minmax(0,1fr)]'>
             <PricingSidebar
               quotaTypeFilter={quotaTypeFilter}
