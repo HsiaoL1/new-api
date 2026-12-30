@@ -39,6 +39,8 @@ import {
 import { EXCLUDED_GROUPS, VIEW_MODES } from './constants'
 import { useFilters } from './hooks/use-filters'
 import { usePricingData } from './hooks/use-pricing-data'
+import { seedance } from './seedance'
+import { SeedanceCatalog } from './seedance-catalog'
 
 export function Pricing() {
   const { t } = useTranslation()
@@ -153,6 +155,11 @@ export function Pricing() {
     )
   }
 
+  const catalog = seedance.filter(({ id, name, sizes }) =>
+    (id + ' Seedance ' + name + ' ' + sizes + ' ' + t('Video'))
+      .toLowerCase()
+      .includes(searchInput.trim().toLowerCase())
+  )
   if (isLoading) {
     return (
       <ModelDirectory title={t('Model Square')}>
@@ -171,8 +178,11 @@ export function Pricing() {
           badge={
             <>
               <Layers size={14} />
-              {t('This site currently has {{count}} models enabled', {
-                count: models?.length || 0,
+              {t('{{count}} models in the catalog', {
+                count: new Set([
+                  ...models.map((m) => m.model_name),
+                  ...seedance.map((m) => m.id),
+                ]).size,
               })}
             </>
           }
@@ -189,40 +199,15 @@ export function Pricing() {
           />
         </DirectoryHero>
 
-        <div className='grid gap-5 xl:grid-cols-[268px_minmax(0,1fr)]'>
-          <PricingSidebar
-            quotaTypeFilter={quotaTypeFilter}
-            endpointTypeFilter={endpointTypeFilter}
-            vendorFilter={vendorFilter}
-            groupFilter={groupFilter}
-            tagFilter={tagFilter}
-            onQuotaTypeChange={setQuotaTypeFilter}
-            onEndpointTypeChange={setEndpointTypeFilter}
-            onVendorChange={setVendorFilter}
-            onGroupChange={setGroupFilter}
-            onTagChange={setTagFilter}
-            vendors={vendors || []}
-            groups={availableGroups}
-            groupRatios={groupRatio}
-            tags={availableTags}
-            models={models || []}
-            hasActiveFilters={hasActiveFilters}
-            onClearFilters={clearFilters}
-            className='directory-panel hover-scrollbar sticky top-24 hidden max-h-[calc(100dvh-7rem)] self-start overflow-y-auto xl:block'
-          />
-
-          <main className='min-w-0 space-y-4'>
-            <PricingToolbar
-              filteredCount={filteredModels.length}
-              totalCount={models?.length}
-              sortBy={sortBy}
-              onSortChange={setSortBy}
-              tokenUnit={tokenUnit}
-              onTokenUnitChange={setTokenUnit}
-              showRechargePrice={showRechargePrice}
-              onRechargePriceChange={setShowRechargePrice}
-              viewMode={viewMode}
-              onViewModeChange={setViewMode}
+        <SeedanceCatalog items={catalog} />
+        {models.length > 0 && (
+          <h2 className='mb-4 text-lg font-semibold'>
+            {t('Your available models and rates')}
+          </h2>
+        )}
+        {(models.length > 0 || !catalog.length) && (
+          <div className='grid gap-5 xl:grid-cols-[268px_minmax(0,1fr)]'>
+            <PricingSidebar
               quotaTypeFilter={quotaTypeFilter}
               endpointTypeFilter={endpointTypeFilter}
               vendorFilter={vendorFilter}
@@ -239,13 +224,46 @@ export function Pricing() {
               tags={availableTags}
               models={models || []}
               hasActiveFilters={hasActiveFilters}
-              activeFilterCount={activeFilterCount}
               onClearFilters={clearFilters}
+              className='directory-panel hover-scrollbar sticky top-24 hidden max-h-[calc(100dvh-7rem)] self-start overflow-y-auto xl:block'
             />
 
-            {renderPricingContent()}
-          </main>
-        </div>
+            <main className='min-w-0 space-y-4'>
+              <PricingToolbar
+                filteredCount={filteredModels.length}
+                totalCount={models?.length}
+                sortBy={sortBy}
+                onSortChange={setSortBy}
+                tokenUnit={tokenUnit}
+                onTokenUnitChange={setTokenUnit}
+                showRechargePrice={showRechargePrice}
+                onRechargePriceChange={setShowRechargePrice}
+                viewMode={viewMode}
+                onViewModeChange={setViewMode}
+                quotaTypeFilter={quotaTypeFilter}
+                endpointTypeFilter={endpointTypeFilter}
+                vendorFilter={vendorFilter}
+                groupFilter={groupFilter}
+                tagFilter={tagFilter}
+                onQuotaTypeChange={setQuotaTypeFilter}
+                onEndpointTypeChange={setEndpointTypeFilter}
+                onVendorChange={setVendorFilter}
+                onGroupChange={setGroupFilter}
+                onTagChange={setTagFilter}
+                vendors={vendors || []}
+                groups={availableGroups}
+                groupRatios={groupRatio}
+                tags={availableTags}
+                models={models || []}
+                hasActiveFilters={hasActiveFilters}
+                activeFilterCount={activeFilterCount}
+                onClearFilters={clearFilters}
+              />
+
+              {renderPricingContent()}
+            </main>
+          </div>
+        )}
 
         {selectedModel && (
           <ModelDetailsDrawer

@@ -1,5 +1,13 @@
 {
   "translation": {
+    "Private beta": "Private beta",
+    "Reference rates \u00b7 480p / 720p \u00b7 CNY per million tokens": "Reference rates · 480p / 720p · CNY per million tokens",
+    "With video input": "With video input",
+    "Without video input": "Without video input",
+    "Availability depends on your API key. Image-only references use the rate without video input.": "Availability depends on your API key. Image-only references use the rate without video input.",
+    "Integration guide": "Integration guide",
+    "{{count}} models in the catalog": "{{count}} models in the catalog",
+    "Your available models and rates": "Your available models and rates",
     "360": "360",
     "1000": "1000",
     "10000": "10000",

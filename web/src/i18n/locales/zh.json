@@ -1,5 +1,13 @@
 {
   "translation": {
+    "Private beta": "内测中",
+    "Reference rates \u00b7 480p / 720p \u00b7 CNY per million tokens": "参考基准价 · 480p / 720p · 元 / 百万 Token",
+    "With video input": "含视频输入",
+    "Without video input": "不含视频输入",
+    "Availability depends on your API key. Image-only references use the rate without video input.": "可用规格以令牌权限为准。仅参考图片按不含视频输入计价。",
+    "Integration guide": "接入指南",
+    "{{count}} models in the catalog": "共收录 {{count}} 个模型",
+    "Your available models and rates": "我的可用模型与当前计价",
     "360": "360",
     "1000": "1000",
     "10000": "10000",
