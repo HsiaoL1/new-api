@@ -1,5 +1,17 @@
 {
   "translation": {
+    "Text pilot": "Text pilot",
+    "Use the sd-pilot-text key. Available model IDs are listed below.": "Use the sd-pilot-text key. Available model IDs are listed below.",
+    "Use sd-pilot-a for group A or sd-pilot-b for group B. Pilot charges are for testing only. Use the same key to submit and poll.": "Use sd-pilot-a for group A or sd-pilot-b for group B. Pilot charges are for testing only. Use the same key to submit and poll.",
+    "Video pilot \u00b7 Use a key for the intended group. The same model ID can resolve to a different route in another group.": "Video pilot · Use a key for the intended group. The same model ID can resolve to a different route in another group.",
+    "Choose a video model": "Choose a video model",
+    "Group A supports 2.0 and 2.5. Group B also includes Fast, Mini, Flash and 2.6. Check the list with your current key before submitting.": "Group A supports 2.0 and 2.5. Group B also includes Fast, Mini, Flash and 2.6. Check the list with your current key before submitting.",
+    "Short video settings": "Short video settings",
+    "Start with 4 seconds at 480p. For 2.6 use 720p instead. Keep Fast, Mini and Flash at 480p or 720p. The pilot covers text prompts and polling only.": "Start with 4 seconds at 480p. For 2.6 use 720p instead. Keep Fast, Mini and Flash at 480p or 720p. The pilot covers text prompts and polling only.",
+    "Use the site root without /v1. Save the returned id as TASK_ID. A new submission creates a separate task.": "Use the site root without /v1. Save the returned id as TASK_ID. A new submission creates a separate task.",
+    "Use the same key. Poll every 10 seconds while queued or running. On success read content.video_url. On failure check error before retrying.": "Use the same key. Poll every 10 seconds while queued or running. On success read content.video_url. On failure check error before retrying.",
+    "Text pilot \u00b7 Check the model list with your text key. A subscription alone does not grant access.": "Text pilot · Check the model list with your text key. A subscription alone does not grant access.",
+    "Use this example only when the exact ID appears in your list. Read choices[0].message.content and usage from the response.": "Use this example only when the exact ID appears in your list. Read choices[0].message.content and usage from the response.",
     "24h success rate": "24h success rate",
     "A 24-second guide from creating a key to checking usage.": "A 24-second guide from creating a key to checking usage.",
     "AI images": "AI images",

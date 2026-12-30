@@ -59,7 +59,12 @@ export type Article = {
   summary: string
   sections: Section[]
 }
-export function getGuide(english: boolean, base: string) {
+export function getGuide(
+  english: boolean,
+  base: string,
+  pilot = false,
+  textModels: string[] = []
+) {
   const t = docsTranslator(english)
   const site = base.slice(0, -3)
   const request = (path: string, payload?: object) =>
@@ -450,26 +455,120 @@ print(result.choices[0].message.content)`,
     ],
     'api'
   )
-  add(
-    'seedance',
-    'Seedance',
-    Clapperboard,
-    example,
-    [
-      models,
-      {
-        ...videoSteps[0],
-        code: request('/v1/videos', {
-          model: 'doubao-seedance-1-0-pro-250528',
-          prompt: 'A red kite rises above a still lake, slow camera pan',
-        }),
-      },
-      ...videoSteps.slice(1),
-      logs,
-    ],
-    'api'
-  )
+  if (pilot) {
+    const path = '/api/v3/contents/generations/tasks'
+    add(
+      'seedance',
+      'Seedance',
+      Clapperboard,
+      t(
+        'Video pilot · Use a key for the intended group. The same model ID can resolve to a different route in another group.'
+      ),
+      [
+        {
+          ...models,
+          body: t(
+            'Use sd-pilot-a for group A or sd-pilot-b for group B. Pilot charges are for testing only. Use the same key to submit and poll.'
+          ),
+        },
+        {
+          title: t('Choose a video model'),
+          body: t(
+            'Group A supports 2.0 and 2.5. Group B also includes Fast, Mini, Flash and 2.6. Check the list with your current key before submitting.'
+          ),
+          code: 'A / B\ndoubao-seedance-2.0\ndoubao-seedance-2.5\n\nB\ndoubao-seedance-2.0-fast\ndoubao-seedance-2.0-mini\ndoubao-seedance-2.5-flash\ndoubao-seedance-2.6',
+        },
+        {
+          title: t('Short video settings'),
+          body: t(
+            'Start with 4 seconds at 480p. For 2.6 use 720p instead. Keep Fast, Mini and Flash at 480p or 720p. The pilot covers text prompts and polling only.'
+          ),
+        },
+        {
+          title: 'POST /api/v3/contents/generations/tasks',
+          body: t(
+            'Use the site root without /v1. Save the returned id as TASK_ID. A new submission creates a separate task.'
+          ),
+          code: request(path, {
+            model: 'doubao-seedance-2.0',
+            content: [{ type: 'text', text: 'A red kite in a blue sky' }],
+            duration: 4,
+            resolution: '480p',
+            ratio: '16:9',
+          }),
+        },
+        {
+          title: 'GET /api/v3/contents/generations/tasks/{id}',
+          body: t(
+            'Use the same key. Poll every 10 seconds while queued or running. On success read content.video_url. On failure check error before retrying.'
+          ),
+          code: request(`${path}/$TASK_ID`),
+        },
+        fail[1],
+        fail[2],
+        logs,
+      ],
+      'api'
+    )
+  } else {
+    add(
+      'seedance',
+      'Seedance',
+      Clapperboard,
+      example,
+      [
+        models,
+        {
+          ...videoSteps[0],
+          code: request('/v1/videos', {
+            model: 'doubao-seedance-1-0-pro-250528',
+            prompt: 'A red kite rises above a still lake, slow camera pan',
+          }),
+        },
+        ...videoSteps.slice(1),
+        logs,
+      ],
+      'api'
+    )
+  }
   group = t('Text and multimodal APIs')
+  if (pilot && textModels.length > 0) {
+    const textModel =
+      textModels.find((id) => id.startsWith('deepseek-')) ?? textModels[0]
+    add(
+      'pilot-chat',
+      t('Text pilot'),
+      MessagesSquare,
+      t(
+        'Text pilot · Check the model list with your text key. A subscription alone does not grant access.'
+      ),
+      [
+        {
+          ...models,
+          body: t(
+            'Use the sd-pilot-text key. Available model IDs are listed below.'
+          ),
+          code: textModels.join('\n'),
+        },
+        {
+          title: 'POST /v1/chat/completions',
+          body: t(
+            'Use this example only when the exact ID appears in your list. Read choices[0].message.content and usage from the response.'
+          ),
+          code: request('/v1/chat/completions', {
+            model: textModel,
+            messages,
+            max_tokens: 64,
+            stream: false,
+          }),
+        },
+        fail[0],
+        fail[1],
+        fail[2],
+      ],
+      'api'
+    )
+  }
   add(
     'claude',
     'Claude Messages',

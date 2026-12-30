@@ -1,5 +1,17 @@
 {
   "translation": {
+    "Text pilot": "文本模型测试",
+    "Use the sd-pilot-text key. Available model IDs are listed below.": "请使用 sd-pilot-text 分组密钥。下方列出当前可用的模型 ID。",
+    "Use sd-pilot-a for group A or sd-pilot-b for group B. Pilot charges are for testing only. Use the same key to submit and poll.": "A 组使用 sd-pilot-a，B 组使用 sd-pilot-b。分组扣费仅用于测试。创建和查询任务请使用同一把密钥。",
+    "Video pilot \u00b7 Use a key for the intended group. The same model ID can resolve to a different route in another group.": "视频测试 · 请使用对应分组的密钥。同一模型 ID 在不同分组中可能走不同线路。",
+    "Choose a video model": "选择视频模型",
+    "Group A supports 2.0 and 2.5. Group B also includes Fast, Mini, Flash and 2.6. Check the list with your current key before submitting.": "A 组支持 2.0 和 2.5，B 组另有 Fast、Mini、Flash 和 2.6。提交前请先用当前密钥查询可用列表。",
+    "Short video settings": "短视频参数",
+    "Start with 4 seconds at 480p. For 2.6 use 720p instead. Keep Fast, Mini and Flash at 480p or 720p. The pilot covers text prompts and polling only.": "建议从 4 秒、480p 开始。2.6 请改用 720p，Fast、Mini 和 Flash 请使用 480p 或 720p。本轮仅测试文生视频和轮询。",
+    "Use the site root without /v1. Save the returned id as TASK_ID. A new submission creates a separate task.": "使用站点根地址，无需拼接 /v1。将返回的 id 存为 TASK_ID。重复提交会创建新任务。",
+    "Use the same key. Poll every 10 seconds while queued or running. On success read content.video_url. On failure check error before retrying.": "使用同一把密钥。排队或生成中时每隔 10 秒查询一次。成功后读取 content.video_url，失败时先检查 error 再重试。",
+    "Text pilot \u00b7 Check the model list with your text key. A subscription alone does not grant access.": "文本测试 · 请使用文本分组密钥查询模型列表，实际权限以密钥为准。",
+    "Use this example only when the exact ID appears in your list. Read choices[0].message.content and usage from the response.": "仅当列表包含完全一致的模型 ID 时使用此示例。从响应中读取 choices[0].message.content 和 usage。",
     "24h success rate": "近 24 小时成功率",
     "A 24-second guide from creating a key to checking usage.": "24 秒了解 SDReel 的接入流程，从创建密钥到检查调用费用。",
     "AI images": "AI 生图",

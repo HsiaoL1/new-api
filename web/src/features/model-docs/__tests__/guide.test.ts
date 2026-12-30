@@ -44,3 +44,32 @@ describe('model integration guides', () => {
     expect(snippets).toContain('Bearer $SDREEL_API_KEY')
   })
 })
+
+it('limits the pilot examples to the test guide and uses native task IDs', () => {
+  for (const en of [false, true]) {
+    expect(
+      getGuide(en, 'https://example.com/v1', true).some(
+        (a) => a.id === 'pilot-chat'
+      )
+    ).toBe(false)
+    const pilot = getGuide(en, 'https://example.com/v1', true, [
+      'deepseek-v4.1-flash-1017',
+      'glm-5.3',
+    ])
+    const page = pilot.find((a) => a.id === 'seedance')
+    const code = page?.sections.map((s) => s.code).join(' ')
+    expect(code).toContain('doubao-seedance-2.6')
+    expect(code).toContain(
+      'https://example.com/api/v3/contents/generations/tasks/$TASK_ID'
+    )
+    expect(code).not.toContain('/v1/api/v3')
+    expect(code).not.toContain('ciyuanpulse')
+    expect(
+      pilot.find((a) => a.id === 'pilot-chat')?.sections[1].code
+    ).toContain('deepseek-v4.1-flash-1017')
+    expect(
+      JSON.stringify(getGuide(en, 'https://example.com/v1'))
+    ).not.toContain('doubao-seedance-2.6')
+    if (!en) expect(page?.summary).toContain('视频测试')
+  }
+})

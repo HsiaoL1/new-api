@@ -64,8 +64,10 @@ import { getPerfMetricsSummary } from '@/features/performance-metrics/api'
 import { usePricingData } from '@/features/pricing/hooks/use-pricing-data'
 import { useStatus } from '@/hooks/use-status'
 import { toIntlLocale } from '@/i18n/languages'
+import { getUserModels } from '@/lib/api'
 import { formatNumber } from '@/lib/format'
 import { requireServerSuccess } from '@/lib/server-error-message'
+import { useAuthStore } from '@/stores/auth-store'
 
 import { getGuide, type Article } from './guide'
 import { docsTranslator } from './translations'
@@ -188,7 +190,21 @@ export function ModelDocs({ topic, lang }: { topic?: string; lang?: string }) {
   const language = english ? 'en' : 'zh'
   const { status } = useStatus()
   const base = apiBase(status?.server_address)
-  const publicPages = useMemo(() => getGuide(english, base), [english, base])
+  const user = useAuthStore((state) => state.auth.user)
+  const pilot = user?.group === 'sd-pilot-a'
+  const textModels = useQuery({
+    queryKey: ['pilot-text-models', user?.id],
+    queryFn: async () =>
+      requireServerSuccess(await getUserModels('sd-pilot-text')).data,
+    enabled: pilot,
+    gcTime: 0,
+    retry: false,
+  })
+  const available = pilot && !textModels.isError ? textModels.data : undefined
+  const publicPages = useMemo(
+    () => getGuide(english, base, pilot, available),
+    [english, base, pilot, available]
+  )
   const { articles, article, selected, relay, choices, unavailable } =
     useGuides(publicPages, topic, english)
   const home = article.id === 'home'
