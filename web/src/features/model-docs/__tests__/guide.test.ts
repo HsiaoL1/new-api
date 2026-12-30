@@ -67,9 +67,14 @@ it('limits the pilot examples to the test guide and uses native task IDs', () =>
     expect(
       pilot.find((a) => a.id === 'pilot-chat')?.sections[1].code
     ).toContain('deepseek-v4.1-flash-1017')
+    expect(JSON.stringify(getGuide(en, 'https://example.com/v1'))).toContain(
+      'doubao-seedance-2.6'
+    )
+    const catalog = getGuide(en, 'https://example.com/v1')
+    expect(JSON.stringify(catalog)).not.toContain('sd-pilot-a')
     expect(
-      JSON.stringify(getGuide(en, 'https://example.com/v1'))
-    ).not.toContain('doubao-seedance-2.6')
+      catalog.find((a) => a.id === 'seedance-media')?.sections[2].code
+    ).toContain('reference_video')
     if (!en) expect(page?.summary).toContain('视频测试')
   }
 })

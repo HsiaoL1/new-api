@@ -40,6 +40,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 
+import { seedance } from '../pricing/seedance'
 import { docsTranslator } from './translations'
 
 export type Section = {
@@ -426,7 +427,7 @@ print(result.choices[0].message.content)`,
     )
   }
   group = t('Video generation')
-  const videoSteps = add(
+  add(
     'video',
     t('Video tasks'),
     Clapperboard,
@@ -455,82 +456,318 @@ print(result.choices[0].message.content)`,
     ],
     'api'
   )
-  if (pilot) {
-    const path = '/api/v3/contents/generations/tasks'
-    add(
-      'seedance',
-      'Seedance',
-      Clapperboard,
-      t(
-        'Video pilot · Use a key for the intended group. The same model ID can resolve to a different route in another group.'
-      ),
-      [
-        {
-          ...models,
-          body: t(
-            'Use sd-pilot-a for group A or sd-pilot-b for group B. Pilot charges are for testing only. Use the same key to submit and poll.'
-          ),
-        },
-        {
-          title: t('Choose a video model'),
-          body: t(
-            'Group A supports 2.0 and 2.5. Group B also includes Fast, Mini, Flash and 2.6. Check the list with your current key before submitting.'
-          ),
-          code: 'A / B\ndoubao-seedance-2.0\ndoubao-seedance-2.5\n\nB\ndoubao-seedance-2.0-fast\ndoubao-seedance-2.0-mini\ndoubao-seedance-2.5-flash\ndoubao-seedance-2.6',
-        },
-        {
-          title: t('Short video settings'),
-          body: t(
-            'Start with 4 seconds at 480p. For 2.6 use 720p instead. Keep Fast, Mini and Flash at 480p or 720p. The pilot covers text prompts and polling only.'
-          ),
-        },
-        {
-          title: 'POST /api/v3/contents/generations/tasks',
-          body: t(
-            'Use the site root without /v1. Save the returned id as TASK_ID. A new submission creates a separate task.'
-          ),
-          code: request(path, {
-            model: 'doubao-seedance-2.0',
-            content: [{ type: 'text', text: 'A red kite in a blue sky' }],
-            duration: 4,
-            resolution: '480p',
-            ratio: '16:9',
-          }),
-        },
-        {
-          title: 'GET /api/v3/contents/generations/tasks/{id}',
-          body: t(
-            'Use the same key. Poll every 10 seconds while queued or running. On success read content.video_url. On failure check error before retrying.'
-          ),
-          code: request(`${path}/$TASK_ID`),
-        },
-        fail[1],
-        fail[2],
-        logs,
-      ],
-      'api'
-    )
-  } else {
-    add(
-      'seedance',
-      'Seedance',
-      Clapperboard,
-      example,
-      [
-        models,
-        {
-          ...videoSteps[0],
-          code: request('/v1/videos', {
-            model: 'doubao-seedance-1-0-pro-250528',
-            prompt: 'A red kite rises above a still lake, slow camera pan',
-          }),
-        },
-        ...videoSteps.slice(1),
-        logs,
-      ],
-      'api'
-    )
+
+  const path = '/api/v3/contents/generations/tasks'
+  const lang = (zh: string, en: string) => (english ? en : zh)
+  const section = (title: string, body: string, code?: string) => ({
+    title,
+    body,
+    code,
+  })
+  const payload = {
+    model: 'doubao-seedance-2.0',
+    content: [{ type: 'text', text: 'A red kite in a blue sky' }],
+    duration: 4,
+    resolution: '480p',
+    ratio: '16:9',
   }
+  const quick = lang('快速开始', 'Quick start')
+  const media = lang('首尾帧与多模态参考', 'Frames and multimodal references')
+  const tasks = lang('任务状态与排错', 'Task status and troubleshooting')
+  const assets = lang('素材管理与真人认证', 'Assets and identity verification')
+  const rates = lang('规格与计费', 'Specifications and pricing')
+  const link = (id: string) =>
+    '/docs?topic=' + id + '&lang=' + (english ? 'en' : 'zh')
+  group = 'Seedance 2.0 / 2.5 / 2.6'
+  add(
+    'seedance',
+    quick,
+    Clapperboard,
+    pilot
+      ? t(
+          'Video pilot · Use a key for the intended group. The same model ID can resolve to a different route in another group.'
+        )
+      : lang(
+          '从一段文字生成第一条视频。当前为内测，提交前先确认令牌可用的模型。',
+          'Generate a short clip from text. Check your key for access during the beta.'
+        ),
+    [
+      keys,
+      {
+        ...models,
+        body: pilot
+          ? t(
+              'Use sd-pilot-a for group A or sd-pilot-b for group B. Pilot charges are for testing only. Use the same key to submit and poll.'
+            )
+          : lang(
+              '在返回的 data 中找到模型 ID。列表为空时请先确认授权。',
+              'Find the model ID in data. Check access if the list is empty.'
+            ),
+      },
+      section(
+        t('Choose a video model'),
+        lang(
+          '下列为目录规格。实际可用型号以当前令牌为准。2.6 从 720p 起，4K 需单独授权。',
+          'These are catalog limits. Check your key for access. 2.6 starts at 720p. 4K requires separate approval.'
+        ),
+        seedance
+          .map((m) => [m.id, m.time + ' s', m.sizes].join('  ·  '))
+          .join('\n')
+      ),
+      section(
+        'POST ' + path,
+        t(
+          'Use the site root without /v1. Save the returned id as TASK_ID. A new submission creates a separate task.'
+        ),
+        request(path, payload)
+      ),
+      section(
+        'GET ' + path + '/{id}',
+        t(
+          'Use the same key. Poll every 10 seconds while queued or running. On success read content.video_url. On failure check error before retrying.'
+        ),
+        request(path + '/$TASK_ID')
+      ),
+      section(
+        'Python 3',
+        lang(
+          '安装 requests。只提交一次，保存任务 ID，超时后可继续查询。',
+          'Install requests. Keep the task ID to resume polling after a timeout.'
+        ),
+        `import os, time, requests
+url = "${site}${path}"
+headers = {"Authorization": "Bearer " + os.environ["SDREEL_API_KEY"]}
+job = requests.post(url, headers=headers, json=${JSON.stringify(payload)}, timeout=30)
+job.raise_for_status()
+task = job.json()["id"]
+print(task)
+for _ in range(90):
+    time.sleep(10)
+    result = requests.get(url + "/" + task, headers=headers, timeout=30)
+    result.raise_for_status()
+    data = result.json()
+    if data["status"] == "succeeded":
+        print(data["content"]["video_url"])
+        break
+    if data["status"] in ("failed", "cancelled", "expired"):
+        print(data.get("error", data["status"]))
+        break`
+      ),
+      section(
+        'Node.js 18+',
+        lang(
+          '使用 .mjs 文件和内置 fetch。请在服务端运行。',
+          'Run this .mjs file server-side with built-in fetch.'
+        ),
+        `const url = "${site}${path}"
+const headers = { Authorization: "Bearer " + process.env.SDREEL_API_KEY, "Content-Type": "application/json" }
+async function call(path, init) {
+  const res = await fetch(url + path, { headers, signal: AbortSignal.timeout(30000), ...init })
+  if (!res.ok) throw Error(await res.text())
+  return res.json()
+}
+const {id} = await call("", {method: "POST", body: JSON.stringify(${JSON.stringify(payload)})})
+console.log(id)
+for (let i=0; i<90; i++) {
+  await new Promise(resolve=>setTimeout(resolve, 10000))
+  const job = await call("/" + id)
+  if (["succeeded","failed","cancelled","expired"].includes(job.status)) {
+    console.log(job.content?.video_url ?? job.error ?? job.status)
+    break
+  }
+}`
+      ),
+      {
+        title: media,
+        body: lang(
+          '让同一场景从首帧过渡到尾帧，或加入图片、视频与声音参考。',
+          'Guide a transition or add image, video and audio references.'
+        ),
+        href: link('seedance-media'),
+        label: media,
+      },
+    ],
+    'api',
+    'Seedance · ' + quick
+  )
+  const ref = (kind: string, role: string, file: string) => ({
+    type: kind,
+    [kind]: { url: 'https://example.com/' + file },
+    role,
+  })
+  const sample = (...refs: object[]) =>
+    request(path, {
+      ...payload,
+      content: [
+        { type: 'text', text: 'A wide shot of the coast at sunrise' },
+        ...refs,
+      ],
+    })
+  const first = ref('image_url', 'first_frame', 'start.jpg')
+  add(
+    'seedance-media',
+    media,
+    Image,
+    lang(
+      '将示例地址替换为有权使用、服务端可读取的 HTTPS 文件。组合能力因模型和授权而异。',
+      'Replace placeholder URLs with accessible HTTPS files you may use. Support varies by model and key.'
+    ),
+    [
+      section(
+        lang('图生视频', 'Image to video'),
+        lang(
+          '用 first_frame 指定起始画面。',
+          'Set the opening image with first_frame.'
+        ),
+        sample(first)
+      ),
+      section(
+        lang('首尾帧过渡', 'Frame transition'),
+        lang(
+          '同时提供 first_frame 和 last_frame，提示词说明运动过程。',
+          'Provide both frames and describe the motion.'
+        ),
+        sample(first, ref('image_url', 'last_frame', 'end.jpg'))
+      ),
+      section(
+        lang('多模态参考', 'Multimodal references'),
+        lang(
+          '参考模式和首尾帧模式分开使用。音频请搭配图像或视频。视频输入会影响单价。',
+          'Use references separately from frame controls. Pair audio with visuals. Video input changes pricing.'
+        ),
+        sample(
+          ref('image_url', 'reference_image', 'scene.jpg'),
+          ref('video_url', 'reference_video', 'motion.mp4'),
+          ref('audio_url', 'reference_audio', 'sound.mp3')
+        )
+      ),
+      section(
+        lang('输出参数', 'Output parameters'),
+        lang(
+          'duration 为秒数，resolution 为清晰度，ratio 可选 16:9、9:16、1:1。generate_audio 控制配音，seed 固定随机种子但不保证完全复现。',
+          'duration is in seconds. Use resolution and ratio (16:9, 9:16, 1:1). generate_audio controls audio. A fixed seed does not guarantee an identical result.'
+        )
+      ),
+    ],
+    'api'
+  )
+  add(
+    'seedance-tasks',
+    tasks,
+    List,
+    lang(
+      '查询时使用创建任务的令牌。',
+      'Poll with the same key used to submit.'
+    ),
+    [
+      section(
+        lang('排队与生成', 'Queue and generation'),
+        lang(
+          'pending、queued、running 时每 10 秒查询一次。网络中断后继续查原任务，重复提交可能再次计费。',
+          'Poll pending, queued or running jobs every 10 seconds. Resume with the same ID to avoid another charge.'
+        ),
+        request(path + '/$TASK_ID')
+      ),
+      section(
+        lang('下载结果', 'Download'),
+        lang(
+          'succeeded 后及时保存 content.video_url 指向的文件。链接可能过期。',
+          'Save content.video_url promptly after success. Links may expire.'
+        ),
+        JSON.stringify(
+          {
+            id: 'TASK_ID',
+            status: 'succeeded',
+            content: { video_url: 'https://example.com/output.mp4' },
+          },
+          null,
+          2
+        )
+      ),
+      section(
+        lang('失败处理', 'Failures'),
+        lang(
+          'failed 时查看 error。401 检查密钥，403 检查权限，429 降低频率。素材隐私错误请确认授权，不要反复提交。',
+          'Inspect error on failure. Check credentials for 401 and access for 403. Back off on 429. Verify consent for privacy errors.'
+        )
+      ),
+      section(
+        lang('列表、取消与回调', 'List, cancel and callbacks'),
+        lang(
+          '当前仅开放创建与单查。请自行记录任务 ID，暂不传 callback_url。',
+          'Only creation and lookup are enabled. Keep your IDs and omit callback_url.'
+        )
+      ),
+    ],
+    'api'
+  )
+  add(
+    'seedance-pricing',
+    rates,
+    BadgeDollarSign,
+    lang(
+      '区分参考视频输入和输出视频。',
+      'Distinguish reference video input from generated output.'
+    ),
+    [
+      {
+        ...section(
+          lang('参考基准价', 'Reference rates'),
+          lang(
+            '每百万 Token，人民币，480p / 720p。左列含视频输入，右列不含。仅提供图片属于右列。',
+            'CNY per million tokens at 480p / 720p. With video input on the left, without on the right. Images alone count as no video.'
+          ),
+          seedance
+            .map((m) => m.id + '   ¥' + m.video + ' / ¥' + m.other)
+            .join('\n')
+        ),
+        href: '/pricing',
+        label: t('Model catalog'),
+      },
+      section(
+        lang('核对消费', 'Review charges'),
+        lang(
+          '参考价用于选型，测试期间请在模型广场核对账号费率，在调用日志核对扣款。',
+          'Compare reference prices with account rates in the catalog and review charges in usage logs.'
+        )
+      ),
+    ],
+    'api'
+  )
+  group = lang('素材管理', 'Asset management')
+  add(
+    'seedance-assets',
+    assets,
+    ScanEye,
+    lang(
+      '中转素材库暂未开放。以下说明接入流程，不代表当前令牌已获得权限。',
+      'Relay asset management is pending. This overview does not grant access.'
+    ),
+    [
+      section(
+        lang('凭证与素材组', 'Credentials and groups'),
+        lang(
+          '视频 API Key 用于生成，素材 AK/SK 用于服务端签名。素材组与视频应属于同一账号和线路。',
+          'Use an API key for video and signed server requests with asset credentials. Match the group to the account and route.'
+        )
+      ),
+      section(
+        lang('真人认证', 'Identity verification'),
+        lang(
+          '仅限已开通的账号。经本人同意完成 H5 认证，再查询认证结果并取得 GroupId。',
+          'Where enabled, obtain consent, complete H5 verification and retrieve GroupId.'
+        )
+      ),
+      section(
+        lang('入库、查询与引用', 'Create, poll and reference'),
+        lang(
+          '创建素材后轮询 GetAsset，等到 Active 后使用 asset://素材ID。临时预览链接可能失效。旧站素材尚未迁移。',
+          'Poll GetAsset until Active and use asset://ID. Preview links can expire. Legacy assets have not migrated.'
+        )
+      ),
+    ],
+    'api'
+  )
   group = t('Text and multimodal APIs')
   if (pilot && textModels.length > 0) {
     const textModel =
