@@ -138,7 +138,7 @@ func CancelSeedance(c *gin.Context) {
 		return
 	}
 	if remote.Status != "queued" && remote.Status != "pending" {
-		c.Status(409)
+		c.JSON(http.StatusConflict, gin.H{"error": gin.H{"code": "TaskNotQueued"}})
 		return
 	}
 	resp, err := send("DELETE")
@@ -146,14 +146,28 @@ func CancelSeedance(c *gin.Context) {
 		c.Status(502)
 		return
 	}
-	resp.Body.Close()
+	defer resp.Body.Close()
 	if resp.StatusCode == 202 {
 		c.Status(202)
 		return
 	}
 	if resp.StatusCode != 204 && resp.StatusCode != 200 {
-		c.Status(409)
+		code := "CancellationRejected"
+		if resp.StatusCode == http.StatusMethodNotAllowed || resp.StatusCode == http.StatusNotImplemented || resp.StatusCode == http.StatusNotFound {
+			code = "CancellationUnavailable"
+		}
+		c.JSON(http.StatusConflict, gin.H{"error": gin.H{"code": code}})
 		return
+	}
+	// An acknowledgement alone is not evidence of a cancelled task.
+	if resp.StatusCode == 200 {
+		var result struct {
+			Status string `json:"status"`
+		}
+		if common.DecodeJson(io.LimitReader(resp.Body, 1<<20), &result) != nil || (result.Status != "cancelled" && result.Status != "canceled") {
+			c.Status(http.StatusAccepted)
+			return
+		}
 	}
 	from := task.Status
 	task.Status = model.TaskStatusFailure
@@ -166,6 +180,9 @@ func CancelSeedance(c *gin.Context) {
 		c.Status(409)
 		return
 	}
-	service.RefundTaskQuota(context.WithoutCancel(c.Request.Context()), task, "cancelled")
+	if !service.RefundTaskQuota(context.WithoutCancel(c.Request.Context()), task, "cancelled") {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": gin.H{"code": "CancellationRefundPending"}})
+		return
+	}
 	c.JSON(200, service.SeedanceView(task))
 }
