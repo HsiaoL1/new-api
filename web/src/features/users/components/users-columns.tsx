@@ -125,6 +125,13 @@ export function useUsersColumns(): ColumnDef<User>[] {
                   </Tooltip>
                 )}
               </div>
+              <span className='text-muted-foreground text-xs'>
+                {row.original.customer_type === 'direct'
+                  ? `${t('Direct customer')} · ${t('Models')} ${
+                      row.original.direct_model_count ?? 0
+                    }`
+                  : t('Standard customer')}
+              </span>
               {displayName && displayName !== username && (
                 <div
                   data-table-text='secondary'

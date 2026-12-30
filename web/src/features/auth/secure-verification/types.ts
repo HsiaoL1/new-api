@@ -25,6 +25,8 @@ export type VerificationMethod =
   | 'oauth'
   | 'session'
 export type SecurityProofScope =
+  | 'direct.read'
+  | 'admin.user.direct'
   | 'channel.key.read'
   | 'passkey.register'
   | 'passkey.delete'
@@ -51,6 +53,7 @@ export type SecurityProofScope =
 export type AdminUserManageAction = 'disable' | 'enable' | 'promote' | 'demote'
 
 export type VerificationOperation =
+  | { scope: 'direct.read'; context: { connection_id: number } }
   | { scope: 'channel.key.read'; context: { channel_id: number } }
   | {
       scope: 'account.binding.bind'
@@ -60,6 +63,7 @@ export type VerificationOperation =
   | { scope: 'admin.user.create'; context: { role: number } }
   | {
       scope:
+        | 'admin.user.direct'
         | 'admin.user.update'
         | 'admin.user.delete'
         | 'admin.user.passkey.reset'
@@ -91,6 +95,7 @@ export type VerificationOperation =
   | {
       scope: Exclude<
         SecurityProofScope,
+        | 'direct.read'
         | 'channel.key.read'
         | 'account.binding.bind'
         | 'account.binding.unbind'

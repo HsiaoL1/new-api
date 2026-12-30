@@ -58,6 +58,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from '@/components/ui/sheet'
+import { useGuides } from '@/features/direct/guides'
 import { apiBase, brand, usePublicBrand } from '@/features/home/public-brand'
 import { getPerfMetricsSummary } from '@/features/performance-metrics/api'
 import { usePricingData } from '@/features/pricing/hooks/use-pricing-data'
@@ -187,8 +188,9 @@ export function ModelDocs({ topic, lang }: { topic?: string; lang?: string }) {
   const language = english ? 'en' : 'zh'
   const { status } = useStatus()
   const base = apiBase(status?.server_address)
-  const articles = useMemo(() => getGuide(english, base), [english, base])
-  const article = articles.find((a) => a.id === topic) ?? articles[0]
+  const publicPages = useMemo(() => getGuide(english, base), [english, base])
+  const { articles, article, selected, relay, choices, unavailable } =
+    useGuides(publicPages, topic, english)
   const home = article.id === 'home'
   const [search, setSearch] = useState(false)
   const [menu, setMenu] = useState(false)
@@ -353,12 +355,20 @@ export function ModelDocs({ topic, lang }: { topic?: string; lang?: string }) {
               <CommandItem
                 key={a.id}
                 value={a.id}
-                keywords={[
-                  a.title,
-                  a.label,
-                  a.summary,
-                  ...a.sections.flatMap((s) => [s.title, s.body, s.code ?? '']),
-                ]}
+                keywords={
+                  a.id.startsWith('direct-')
+                    ? [a.label]
+                    : [
+                        a.title,
+                        a.label,
+                        a.summary,
+                        ...a.sections.flatMap((s) => [
+                          s.title,
+                          s.body,
+                          s.code ?? '',
+                        ]),
+                      ]
+                }
                 onSelect={() => {
                   setSearch(false)
                   void navigate({
@@ -380,7 +390,50 @@ export function ModelDocs({ topic, lang }: { topic?: string; lang?: string }) {
         <main className='sd-article' key={article.id}>
           <h1>{article.title}</h1>
           <p className='sd-summary'>{article.summary}</p>
-          <PageActions article={article} english={english} />
+          <div className='flex flex-wrap items-center gap-3'>
+            {choices.length > 0 && (
+              <div className='bg-muted inline-flex flex-wrap gap-1 rounded-xl p-1 text-sm'>
+                {choices.map((m) => (
+                  <Link
+                    key={m.code}
+                    className={
+                      selected === m
+                        ? 'bg-background rounded-lg px-3 py-2 shadow-xs'
+                        : 'px-3 py-2'
+                    }
+                    to='/docs'
+                    search={{ topic: `direct-${m.code}`, lang: language }}
+                  >
+                    {english ? 'Direct' : '直连'} · {m.code}
+                  </Link>
+                ))}
+                <Link
+                  className={
+                    !selected
+                      ? 'bg-background rounded-lg px-3 py-2 shadow-xs'
+                      : 'px-3 py-2'
+                  }
+                  to='/docs'
+                  search={{ topic: `relay-${relay}`, lang: language }}
+                >
+                  {english ? 'Relay' : '中转'}
+                </Link>
+              </div>
+            )}
+            {selected && (
+              <Link to='/keys' hash='direct'>
+                {english ? 'Direct credentials' : '直连凭据'} →
+              </Link>
+            )}
+            {unavailable && (
+              <Link to='/docs' search={{ topic: 'home', lang: language }}>
+                {t('Home')} →
+              </Link>
+            )}
+            {!selected && !unavailable && (
+              <PageActions article={article} english={english} />
+            )}
+          </div>
           {home && (
             <>
               <p>

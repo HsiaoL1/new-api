@@ -365,6 +365,10 @@ func GetAllUsers(c *gin.Context) {
 	}
 
 	pageInfo.SetTotal(int(total))
+	if err := model.FillDirectCounts(users); err != nil {
+		common.ApiError(c, err)
+		return
+	}
 	pageInfo.SetItems(users)
 
 	common.ApiSuccess(c, pageInfo)
@@ -395,6 +399,10 @@ func SearchUsers(c *gin.Context) {
 	}
 
 	pageInfo.SetTotal(int(total))
+	if err := model.FillDirectCounts(users); err != nil {
+		common.ApiError(c, err)
+		return
+	}
 	pageInfo.SetItems(users)
 	common.ApiSuccess(c, pageInfo)
 	return
