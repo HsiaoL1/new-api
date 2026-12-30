@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/QuantumNous/new-api/service/assetgw"
 	"io"
 	"net/http"
 	"strconv"
@@ -433,6 +434,16 @@ func RelayTaskSubmit(c *gin.Context, info *relaycommon.RelayInfo) (*TaskSubmitRe
 		return nil, requestplugin.TaskError(apiErr)
 	}
 
+	if strings.HasPrefix(info.OriginModelName, "doubao-seedance-2.") {
+		raw, readErr := io.ReadAll(requestBody)
+		if readErr != nil {
+			return nil, service.TaskErrorWrapperLocal(readErr, "invalid_video", 400)
+		}
+		if err := assetgw.CheckReferences(c.Request.Context(), info.UserId, info.ChannelId, info.UsingGroup, raw); err != nil {
+			return nil, service.TaskErrorWrapperLocal(err, "invalid_asset", 400)
+		}
+		requestBody = bytes.NewReader(raw)
+	}
 	// 9. 发送请求
 	resp, err := adaptor.DoRequest(c, info, requestBody)
 	if err != nil {

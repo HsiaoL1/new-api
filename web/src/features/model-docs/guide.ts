@@ -748,8 +748,8 @@ for (let i=0; i<90; i++) {
     assets,
     ScanEye,
     lang(
-      '中转素材库暂未开放。以下说明接入流程，不代表当前令牌已获得权限。',
-      'Relay asset management is pending. This overview does not grant access.'
+      '测试组可管理新素材。签发凭证时请使用目标视频线路的令牌，素材不可跨线路使用。',
+      'Pilot access only. Issue credentials with your video key. Assets cannot be shared across routes.'
     ),
     [
       section(
@@ -760,9 +760,55 @@ for (let i=0; i<90; i++) {
         )
       ),
       section(
+        lang('签发、查询和吊销', 'Issue, list and revoke'),
+        lang(
+          'SecretAccessKey 只在创建时返回。GET 列出当前令牌的凭证，DELETE 需指定要吊销的 AK。',
+          'Save the secret at creation. GET lists credentials for this key. DELETE revokes the specified access key.'
+        ),
+        [
+          request('/api/me/aicc-credentials', { name: 'video-test' }),
+          request('/api/me/aicc-credentials'),
+          request('/api/me/aicc-credentials/$ASSET_AK') + ' -X DELETE',
+        ].join('\n\n')
+      ),
+      section(
+        lang('V4 签名 · Go SDK', 'V4 signing · Go SDK'),
+        lang(
+          '使用 volcengine-go-sdk 的 universal 客户端。所有 Action 都向站点根路径发送签名 POST，服务 ark，区域 cn-beijing。',
+          'Sign POST requests to the site root with the volcengine-go-sdk universal client. Use service ark and region cn-beijing.'
+        ),
+        `cfg := volcengine.NewConfig().
+  WithCredentials(credentials.NewStaticCredentials(os.Getenv("ASSET_AK"), os.Getenv("ASSET_SK"), "")).
+  WithRegion("cn-beijing").WithEndpoint("${site}")
+sess, err := session.NewSession(cfg)
+if err != nil { panic(err) }
+client := universal.New(sess)
+result, err := client.DoCall(universal.RequestUniversal{
+  ServiceName:"ark", Action:"CreateAssetGroup", Version:"2024-01-01",
+  HttpMethod:universal.POST, ContentType:universal.ApplicationJSON,
+}, &map[string]any{"GroupType":"AIGC","Name":"demo"})`
+      ),
+      section(
+        lang('素材组与素材操作', 'Group and asset actions'),
+        lang(
+          '保存创建结果中的 Id。以下是每个 Action 对应的请求体示例。先删素材再删组。',
+          'Keep the returned Id. Example action bodies follow. Delete assets before their group.'
+        ),
+        `CreateAssetGroup  {"Name":"demo","GroupType":"AIGC"}
+ListAssetGroups   {"PageNumber":1,"PageSize":10}
+GetAssetGroup     {"Id":"GROUP_ID"}
+UpdateAssetGroup  {"Id":"GROUP_ID","Name":"studio"}
+CreateAsset       {"GroupId":"GROUP_ID","Name":"scene","AssetType":"Image","URL":"https://example.com/scene.jpg"}
+ListAssets        {"Filter":{"GroupIds":["GROUP_ID"]},"PageNumber":1,"PageSize":10}
+GetAsset          {"Id":"ASSET_ID"}
+UpdateAsset       {"Id":"ASSET_ID","Name":"scene-2"}
+DeleteAsset       {"Id":"ASSET_ID"}
+DeleteAssetGroup  {"Id":"GROUP_ID"}`
+      ),
+      section(
         lang('真人认证', 'Identity verification'),
         lang(
-          '仅限已开通的账号。经本人同意完成 H5 认证，再查询认证结果并取得 GroupId。',
+          '仅限已开通的账号。CreateVisualValidateSession 传 CallbackURL，经本人同意完成 H5 认证，再用 BytedToken 调用 GetVisualValidateResult 取得 GroupId。',
           'Where enabled, obtain consent, complete H5 verification and retrieve GroupId.'
         )
       ),
