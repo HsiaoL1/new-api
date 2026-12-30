@@ -6,6 +6,12 @@
 // generate_audio defaults to true). Seedance 1.0 lite is no longer listed and
 // keeps the 1.0 pro tiers.
 const VIDEO_MODELS = {
+  "doubao-seedance-2.0": { resolutions: ["480p", "720p", "1080p", "4k"], maxDuration: 15, videoInput: true },
+  "doubao-seedance-2.0-fast": { resolutions: ["480p", "720p"], maxDuration: 15, videoInput: true },
+  "doubao-seedance-2.0-mini": { resolutions: ["480p", "720p"], maxDuration: 15, videoInput: true },
+  "doubao-seedance-2.5": { resolutions: ["480p", "720p", "1080p", "4k"], maxDuration: 30, videoInput: true },
+  "doubao-seedance-2.5-flash": { resolutions: ["480p", "720p"], maxDuration: 30, videoInput: true },
+  "doubao-seedance-2.6": { resolutions: ["720p", "1080p", "4k"], maxDuration: 30, videoInput: true },
   "doubao-seedance-1-0-pro-250528": { resolutions: ["480p", "720p", "1080p"], maxDuration: 12 },
   "doubao-seedance-1-0-lite-t2v": { resolutions: ["480p", "720p", "1080p"], maxDuration: 12 },
   "doubao-seedance-1-0-lite-i2v": { resolutions: ["480p", "720p", "1080p"], maxDuration: 12 },
@@ -325,7 +331,7 @@ export const meta = {
     en: "Volcengine Doubao Seedance video generation and Seedream image generation",
     zh: "火山引擎豆包 Seedance 视频生成与 Seedream 图片生成",
   },
-  version: "1.5.1",
+  version: "1.6.0",
   author: { name: "QuantumNous" },
   channelTypes: [54, 45], // VolcEngine-type channels serve Ark video models with the same wire format
   models: Object.keys(VIDEO_MODELS).concat(Object.keys(IMAGE_MODELS)),
@@ -424,6 +430,8 @@ function hasVideo(content) {
 // Capability profile of the executing Seedance model. Channel mapping may send
 // a declared model to an Ark endpoint ID; the declared name still describes it.
 function videoProfile(ctx) {
+  const alias = trimmed(ctx && ctx.model);
+  if (alias.startsWith("doubao-seedance-2.") && Object.prototype.hasOwnProperty.call(VIDEO_MODELS, alias)) return VIDEO_MODELS[alias];
   for (const model of [ctx && ctx.upstreamModel, ctx && ctx.model].map(trimmed)) {
     if (Object.prototype.hasOwnProperty.call(VIDEO_MODELS, model)) return VIDEO_MODELS[model];
   }
@@ -1065,7 +1073,8 @@ export function extractUsageOnComplete(task, taskResult, body) {
   if (!body || body.status !== "succeeded") return {};
   const facts = {};
   const usage = body.usage || {};
-  let tokens = Number(usage.completion_tokens);
+  const pilot = trimmed(task.model).startsWith("doubao-seedance-2.");
+  let tokens = Number((pilot && usage.total_tokens) || usage.completion_tokens);
   if (!Number.isFinite(tokens) || tokens <= 0) tokens = Number(usage.total_tokens);
   if (Number.isFinite(tokens) && tokens > 0) facts.tokens = tokens;
   const content = body.content || {};

@@ -725,10 +725,18 @@ for (let i=0; i<90; i++) {
         label: t('Model catalog'),
       },
       section(
+        lang('高清与 4K 基准价', 'HD and 4K rates'),
+        lang(
+          '仅限授权规格，单位和列顺序同上。',
+          'Subject to access. Same units and column order as above.'
+        ),
+        '2.0   · 1080p  ¥31 / ¥51  ·  4K  ¥16 / ¥26\n2.5 / 2.6  · 1080p  ¥46 / ¥77  ·  4K  ¥19 / ¥31'
+      ),
+      section(
         lang('核对消费', 'Review charges'),
         lang(
-          '参考价用于选型，测试期间请在模型广场核对账号费率，在调用日志核对扣款。',
-          'Compare reference prices with account rates in the catalog and review charges in usage logs.'
+          '测试组按实际计费 Token ÷ 1,000,000 × 基准价 × 95% 计算人民币金额，再按定价汇率换算站内额度。提交时预扣，完成后请在调用日志核对。',
+          'Beta rate in CNY = billable tokens × reference rate × 95% / 1,000,000. The pricing exchange rate converts CNY to site credit. Check settled usage in the logs.'
         )
       ),
     ],
