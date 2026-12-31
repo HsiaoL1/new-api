@@ -93,6 +93,7 @@ import {
   BINDING_FIELDS,
   ERROR_MESSAGES,
   SUCCESS_MESSAGES,
+  DEFAULT_VIDEO_LINE,
   VIDEO_ROUTES,
 } from '../constants'
 import {
@@ -457,12 +458,17 @@ export function UsersMutateDrawer({
                           value={field.value ?? ''}
                           className='bg-background h-9 w-full rounded-md border px-3 text-sm'
                         >
-                          <option value=''>
-                            {t('Use existing group permissions')}
-                          </option>
+                          {isUpdate && !field.value && (
+                            <option disabled hidden value=''>
+                              {t('Select a route')}
+                            </option>
+                          )}
                           {VIDEO_ROUTES.map((route) => (
                             <option key={route.id} value={route.id}>
-                              {t(route.name)} · {t(route.scope)}
+                              {route.id === DEFAULT_VIDEO_LINE
+                                ? t('Mobile Cloud (default)')
+                                : t(route.name)}{' '}
+                              · {t(route.scope)}
                             </option>
                           ))}
                         </select>

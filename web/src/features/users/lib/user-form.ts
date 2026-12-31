@@ -26,7 +26,7 @@ import {
 import { quotaUnitsToDollars } from '@/lib/format'
 import { ROLE } from '@/lib/roles'
 
-import { DEFAULT_GROUP } from '../constants'
+import { DEFAULT_GROUP, DEFAULT_VIDEO_LINE } from '../constants'
 import type { UserFormData, User } from '../types'
 
 // ============================================================================
@@ -61,7 +61,7 @@ export const USER_FORM_DEFAULT_VALUES: UserFormValues = {
   role: 1, // Default to common user
   quota_dollars: 0,
   group: DEFAULT_GROUP,
-  video_line: '',
+  video_line: DEFAULT_VIDEO_LINE,
   discount_percent: '',
   remark: '',
   // Filled against the backend catalog at render time; see UsersMutateDrawer.

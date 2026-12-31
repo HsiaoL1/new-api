@@ -632,6 +632,12 @@ func (user *User) TransferAffQuotaToQuota(quota int) error {
 }
 
 func (user *User) prepareForInsert(tx *gorm.DB) error {
+	// Apply only at account creation, including passwordless registration.
+	// A database default would also affect upgrades of legacy accounts.
+	if user.VideoLine == "" {
+		user.VideoLine = VideoA
+	}
+
 	user.Email = NormalizeEmail(user.Email)
 	if err := ensureEmailAvailableWithTx(tx, user.Email, 0); err != nil {
 		return err

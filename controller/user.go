@@ -741,10 +741,15 @@ func UpdateUser(c *gin.Context) {
 			return err
 		}
 		if input.Policy != nil {
-			if err := tx.Model(&model.User{}).Where("id = ?", updatedUser.Id).Updates(map[string]any{"video_line": input.Policy.VideoLine, "discount_bps": input.Policy.DiscountBps}).Error; err != nil {
+			changes := map[string]any{"discount_bps": input.Policy.DiscountBps}
+			// Older clients may send an empty route while editing the discount.
+			if input.Policy.VideoLine != "" {
+				changes["video_line"] = input.Policy.VideoLine
+			}
+			if err := tx.Model(&model.User{}).Where("id = ?", updatedUser.Id).Updates(changes).Error; err != nil {
 				return err
 			}
-			auditParams["relay_policy"] = *input.Policy
+			auditParams["relay_policy"] = changes
 		}
 		touched, err := updateAdminPermissionsForUserInTx(c, tx, updatedUser.Id, originUser.Role, updatedUser.AdminPermissions)
 		authzTouched = touched
@@ -1111,7 +1116,7 @@ func CreateUser(c *gin.Context) {
 	}
 	cleanUser.FinishInsert(0)
 
-	auditParams["relay_policy"] = input.Policy
+	auditParams["relay_policy"] = cleanUser.RelayPolicy
 	auditParams["username"] = cleanUser.Username
 	recordManageAuditFor(c, cleanUser.Id, "user.create", auditParams)
 	c.JSON(http.StatusOK, gin.H{

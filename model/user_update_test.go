@@ -298,6 +298,21 @@ func TestInsertKeepsBlankPasswordForPasswordlessUser(t *testing.T) {
 	var stored User
 	require.NoError(t, DB.Where("username = ?", user.Username).First(&stored).Error)
 	assert.Empty(t, stored.Password)
+	assert.Equal(t, VideoA, stored.VideoLine)
+}
+
+func TestInsertWithTxVideoRoute(t *testing.T) {
+	setupUserUpdateTestState(t)
+	for _, tc := range []struct{ name, line, want string }{
+		{"route-default", "", VideoA}, {"route-alternate", VideoB, VideoB},
+	} {
+		user := User{Username: tc.name, RelayPolicy: RelayPolicy{VideoLine: tc.line, DiscountBps: 9000}}
+		require.NoError(t, DB.Transaction(func(tx *gorm.DB) error { return user.InsertWithTx(tx, 0) }))
+		var stored User
+		require.NoError(t, DB.First(&stored, user.Id).Error)
+		assert.Equal(t, tc.want, stored.VideoLine)
+		assert.Equal(t, 9000, stored.DiscountBps)
+	}
 }
 
 func TestUpdateUserBindColumnOnlyTouchesTheBindingColumn(t *testing.T) {

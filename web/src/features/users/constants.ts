@@ -103,8 +103,9 @@ export const getUserRoleOptions = (t: (key: string) => string) => [
 export const DEFAULT_GROUP = 'default' as const
 
 // Keep the existing channel IDs stable when changing administrator labels.
+export const DEFAULT_VIDEO_LINE = 'sd-pilot-a'
 export const VIDEO_ROUTES = [
-  { id: 'sd-pilot-a', name: 'Mobile Cloud', scope: '2.0 / 2.5' },
+  { id: DEFAULT_VIDEO_LINE, name: 'Mobile Cloud', scope: '2.0 / 2.5' },
   { id: 'sd-pilot-b', name: 'Ciyuan Pulse', scope: 'All six models' },
 ] as const
 
