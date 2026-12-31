@@ -31,11 +31,19 @@ func GetUserGroups(c *gin.Context) {
 		userGroup, _ = model.GetUserGroup(userId, false)
 	}
 	userUsableGroups := service.GetUserUsableGroups(userGroup)
+	policy := model.Policy(c)
+	if policy.VideoLine != "" {
+		delete(userUsableGroups, model.VideoA)
+		delete(userUsableGroups, model.VideoB)
+		if model.IsVideoLine(userGroup) {
+			userUsableGroups["default"] = "User group"
+		}
+	}
 	for groupName, _ := range ratio_setting.GetGroupRatioCopy() {
 		// UserUsableGroups contains the groups that the user can use
 		if desc, ok := userUsableGroups[groupName]; ok {
 			usableGroups[groupName] = map[string]any{
-				"ratio": service.GetUserGroupRatio(userGroup, groupName),
+				"ratio": policy.Ratio("", service.GetUserGroupRatio(userGroup, groupName)),
 				"desc":  desc,
 			}
 		}

@@ -1014,11 +1014,24 @@ type GroupPricingSectionProps = {
 // Plugin keys cannot start with an underscore, so this tab value is free.
 const ORDINARY_PRICING_TAB = '__model__'
 
+function hasSingleVideoRate(model: PricingModel) {
+  return (
+    model.enable_groups?.length === 1 &&
+    model.enable_groups[0] === 'Hezta' &&
+    model.model_name.startsWith('doubao-seedance-2.')
+  )
+}
+
 function GroupPricingSection(props: GroupPricingSectionProps) {
   const { t } = useTranslation()
   const variants = props.model.billing_plugin_variants
   if (!variants?.length) {
-    return <ProviderGroupPricingSection {...props} />
+    return (
+      <ProviderGroupPricingSection
+        {...props}
+        hideTitle={hasSingleVideoRate(props.model)}
+      />
+    )
   }
   const ordinary = props.model.ordinary_pricing
   return (
@@ -1236,9 +1249,11 @@ function ProviderGroupPricingSection(
               <div key={group} className='overflow-hidden rounded-lg border'>
                 <div className='bg-muted/20 flex items-center justify-between gap-3 border-b px-3 py-2'>
                   <GroupBadge group={group} size='sm' />
-                  <span className='text-muted-foreground font-mono text-xs'>
-                    {ratio}x
-                  </span>
+                  {!hasSingleVideoRate(props.model) && (
+                    <span className='text-muted-foreground font-mono text-xs'>
+                      {ratio}x
+                    </span>
+                  )}
                 </div>
                 <StaticDataTable
                   className='rounded-none border-0'
@@ -1551,7 +1566,7 @@ export function ModelDetailsContent(props: ModelDetailsContentProps) {
 
           <section className='bg-card/60 space-y-5 rounded-xl border p-4 shadow-sm'>
             <SectionTitle>{t('Pricing')}</SectionTitle>
-            {showBasePrices && (
+            {showBasePrices && !hasSingleVideoRate(props.model) && (
               <PriceSection
                 model={baseModel}
                 priceRate={props.priceRate}
@@ -1560,18 +1575,20 @@ export function ModelDetailsContent(props: ModelDetailsContentProps) {
                 showRechargePrice={showRechargePrice}
               />
             )}
-            {isDynamic && !simpleTaskPricing && (
-              <DynamicPricingBreakdown
-                modelName={baseModel.model_name}
-                billingExpr={baseModel.billing_expr}
-                usageSchema={baseModel.billing_usage_schema}
-                taskPriceOptions={{
-                  showRechargePrice,
-                  priceRate: props.priceRate,
-                  usdExchangeRate: props.usdExchangeRate,
-                }}
-              />
-            )}
+            {isDynamic &&
+              !simpleTaskPricing &&
+              !hasSingleVideoRate(props.model) && (
+                <DynamicPricingBreakdown
+                  modelName={baseModel.model_name}
+                  billingExpr={baseModel.billing_expr}
+                  usageSchema={baseModel.billing_usage_schema}
+                  taskPriceOptions={{
+                    showRechargePrice,
+                    priceRate: props.priceRate,
+                    usdExchangeRate: props.usdExchangeRate,
+                  }}
+                />
+              )}
             <GroupPricingSection
               model={props.model}
               groupRatio={props.groupRatio}

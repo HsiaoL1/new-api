@@ -536,7 +536,7 @@ func buildSelfUserData(user *model.User) map[string]any {
 		"oidc_id":           user.OidcId,
 		"wechat_id":         user.WeChatId,
 		"telegram_id":       user.TelegramId,
-		"group":             user.Group,
+		"group":             user.CustomerGroup(user.Group),
 		"quota":             user.Quota,
 		"used_quota":        user.UsedQuota,
 		"request_count":     user.RequestCount,
@@ -655,6 +655,9 @@ func GetUserModels(c *gin.Context) {
 	}
 	groups := service.GetUserUsableGroups(user.Group)
 	group := c.Query("group")
+	if user.VideoLine != "" && model.IsVideoLine(user.Group) && group == "default" {
+		group = user.Group
+	}
 	var groupsToQuery []string
 	switch {
 	case group == "":
@@ -673,13 +676,21 @@ func GetUserModels(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{
 		"success": true,
 		"message": "",
-		"data":    service.GetGroupsEnabledModels(groupsToQuery),
+		"data":    service.AccountModels(groupsToQuery, (model.RelayPolicy{VideoLine: user.VideoLine}).ForGroup(group).VideoLine),
 	})
 }
 
 func UpdateUser(c *gin.Context) {
-	var updatedUser model.User
-	err := common.DecodeJson(c.Request.Body, &updatedUser)
+	var input struct {
+		model.User
+		Policy *model.RelayPolicy `json:"relay_policy"`
+	}
+	err := common.DecodeJson(c.Request.Body, &input)
+	updatedUser := input.User
+	if input.Policy != nil && !input.Policy.Valid() {
+		common.ApiErrorT(c, "Invalid parameters")
+		return
+	}
 	if err != nil || updatedUser.Id == 0 {
 		common.ApiErrorT(c, "Invalid parameters")
 		return
@@ -728,6 +739,12 @@ func UpdateUser(c *gin.Context) {
 	if err := model.DB.Transaction(func(tx *gorm.DB) error {
 		if err := updatedUser.EditWithTx(tx, updatePassword); err != nil {
 			return err
+		}
+		if input.Policy != nil {
+			if err := tx.Model(&model.User{}).Where("id = ?", updatedUser.Id).Updates(map[string]any{"video_line": input.Policy.VideoLine, "discount_bps": input.Policy.DiscountBps}).Error; err != nil {
+				return err
+			}
+			auditParams["relay_policy"] = *input.Policy
 		}
 		touched, err := updateAdminPermissionsForUserInTx(c, tx, updatedUser.Id, originUser.Role, updatedUser.AdminPermissions)
 		authzTouched = touched
@@ -1026,8 +1043,16 @@ func DeleteSelf(c *gin.Context) {
 }
 
 func CreateUser(c *gin.Context) {
-	var user model.User
-	err := common.DecodeJson(c.Request.Body, &user)
+	var input struct {
+		model.User
+		Policy model.RelayPolicy `json:"relay_policy"`
+	}
+	err := common.DecodeJson(c.Request.Body, &input)
+	user := input.User
+	if !input.Policy.Valid() {
+		common.ApiErrorT(c, "Invalid parameters")
+		return
+	}
 	user.Username = strings.TrimSpace(user.Username)
 	if err != nil || user.Username == "" || user.Password == "" {
 		common.ApiErrorT(c, "Invalid parameters")
@@ -1063,7 +1088,7 @@ func CreateUser(c *gin.Context) {
 		Username:    user.Username,
 		Password:    user.Password,
 		DisplayName: user.DisplayName,
-		Role:        user.Role, // 保持管理员设置的角色
+		Role:        user.Role, RelayPolicy: input.Policy,
 	}
 	authzTouched := false
 	if err := model.DB.Transaction(func(tx *gorm.DB) error {
@@ -1086,6 +1111,7 @@ func CreateUser(c *gin.Context) {
 	}
 	cleanUser.FinishInsert(0)
 
+	auditParams["relay_policy"] = input.Policy
 	auditParams["username"] = cleanUser.Username
 	recordManageAuditFor(c, cleanUser.Id, "user.create", auditParams)
 	c.JSON(http.StatusOK, gin.H{

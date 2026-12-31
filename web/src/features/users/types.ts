@@ -48,6 +48,8 @@ export const userSchema = z.object({
   used_quota: z.number(),
   request_count: z.number(),
   group: z.string(),
+  video_line: z.string().optional(),
+  discount_bps: z.number().optional(),
   aff_code: z.string().optional(),
   aff_count: z.number().optional(),
   aff_quota: z.number().optional(),
@@ -120,6 +122,7 @@ export interface SearchUsersParams {
 }
 
 export interface UserFormData {
+  relay_policy?: { video_line: string; discount_bps: number }
   username: string
   display_name: string
   password?: string

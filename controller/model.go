@@ -277,7 +277,7 @@ func ListModels(c *gin.Context, modelType int) {
 		return
 	}
 	ownerGroups := groups.ownerGroups
-	models := service.GetGroupsEnabledModels(ownerGroups)
+	models := service.AccountModels(ownerGroups, model.Policy(c).VideoLine)
 	for _, modelName := range models {
 		if !policy.allows(modelName) {
 			continue

@@ -6,6 +6,7 @@ import (
 
 	"github.com/QuantumNous/new-api/common"
 	"github.com/QuantumNous/new-api/constant"
+	"github.com/QuantumNous/new-api/model"
 	perfmetrics "github.com/QuantumNous/new-api/pkg/perf_metrics"
 	"github.com/QuantumNous/new-api/service"
 	"github.com/QuantumNous/new-api/setting/ratio_setting"
@@ -17,6 +18,11 @@ import (
 func usablePerfMetricGroups(c *gin.Context) []string {
 	userGroup := common.GetContextKeyString(c, constant.ContextKeyUserGroup)
 	usableGroups := service.GetUserUsableGroups(userGroup)
+	if line := model.Policy(c).VideoLine; line != "" {
+		delete(usableGroups, model.VideoA)
+		delete(usableGroups, model.VideoB)
+		usableGroups[line] = "Video"
+	}
 	// A non-nil empty list restricts the metrics query to zero groups.
 	groups := make([]string, 0, len(usableGroups))
 	for group := range usableGroups {
@@ -77,9 +83,13 @@ func GetPerfMetrics(c *gin.Context) {
 		}
 	}
 
+	group := c.Query("group")
+	if group == model.VideoPriceGroup {
+		group = model.Policy(c).VideoLine
+	}
 	result, err := perfmetrics.Query(perfmetrics.QueryParams{
 		Model:         modelName,
-		Group:         c.Query("group"),
+		Group:         group,
 		Hours:         hours,
 		AllowedGroups: usablePerfMetricGroups(c),
 	})
@@ -88,6 +98,11 @@ func GetPerfMetrics(c *gin.Context) {
 		return
 	}
 
+	for i, g := range result.Groups {
+		if model.IsVideoLine(g.Group) {
+			result.Groups[i].Group = model.VideoPriceGroup
+		}
+	}
 	c.JSON(http.StatusOK, gin.H{
 		"success": true,
 		"data":    result,

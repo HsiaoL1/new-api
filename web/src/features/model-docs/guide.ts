@@ -483,26 +483,18 @@ print(result.choices[0].message.content)`,
     'seedance',
     quick,
     Clapperboard,
-    pilot
-      ? t(
-          'Video pilot · Use a key for the intended group. The same model ID can resolve to a different route in another group.'
-        )
-      : lang(
-          '从一段文字生成第一条视频。当前为内测，提交前先确认令牌可用的模型。',
-          'Generate a short clip from text. Check your key for access during the beta.'
-        ),
+    lang(
+      '从一段文字生成第一条视频。提交前先确认密钥可用的模型。',
+      'Generate a short clip from text. Check your key for available models.'
+    ),
     [
       keys,
       {
         ...models,
-        body: pilot
-          ? t(
-              'Use sd-pilot-a for group A or sd-pilot-b for group B. Pilot charges are for testing only. Use the same key to submit and poll.'
-            )
-          : lang(
-              '在返回的 data 中找到模型 ID。列表为空时请先确认授权。',
-              'Find the model ID in data. Check access if the list is empty.'
-            ),
+        body: lang(
+          '在返回的 data 中找到可用模型 ID。提交和查询任务请使用同一把密钥。',
+          'Find model IDs in data. Submit and poll with the same key.'
+        ),
       },
       section(
         t('Choose a video model'),
@@ -755,8 +747,8 @@ for (let i=0; i<90; i++) {
       section(
         lang('核对消费', 'Review charges'),
         lang(
-          '测试组按实际计费 Token ÷ 1,000,000 × 基准价 × 95% 计算人民币金额，再按定价汇率换算站内额度。提交时预扣，完成后请在调用日志核对。',
-          'Beta rate in CNY = billable tokens × reference rate × 95% / 1,000,000. The pricing exchange rate converts CNY to site credit. Check settled usage in the logs.'
+          '计费金额 = 实际计费 Token ÷ 1,000,000 × 基准价 × 账号折扣。默认九五折，单独约定的折扣不叠加。提交时预扣，完成后请在使用日志核对。',
+          'Cost in CNY = billable tokens × reference rate × account rate / 1,000,000. An account rate replaces the default 95%. Check the settled cost in usage logs.'
         )
       ),
     ],

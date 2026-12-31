@@ -632,6 +632,12 @@ func TokenAuth() func(c *gin.Context) {
 
 		userGroup := userCache.Group
 		tokenGroup := token.Group
+		c.Set("relay_policy", model.Policy(c).ForGroup(tokenGroup))
+		if model.IsVideoLine(userCache.VideoLine) && (model.IsVideoLine(tokenGroup) || (model.IsVideoLine(userGroup) && tokenGroup == "default")) {
+			// Legacy video keys are owned by this account. The dedicated group
+			// is no longer a customer-selectable permission.
+			tokenGroup = ""
+		}
 		if tokenGroup != "" {
 			// check common.UserUsableGroups[userGroup]
 			if _, ok := service.GetUserUsableGroups(userGroup)[tokenGroup]; !ok {
@@ -652,6 +658,11 @@ func TokenAuth() func(c *gin.Context) {
 		err = SetupContextForToken(c, token, parts...)
 		if err != nil {
 			return
+		}
+		if model.IsVideoLine(userCache.VideoLine) && (model.IsVideoLine(userGroup) || model.IsVideoLine(token.Group)) {
+			common.SetContextKey(c, constant.ContextKeyUsingGroup, userCache.VideoLine)
+			common.SetContextKey(c, constant.ContextKeyTokenGroup, userCache.VideoLine)
+			common.SetContextKey(c, constant.ContextKeyTokenCrossGroupRetry, false)
 		}
 		c.Next()
 	}

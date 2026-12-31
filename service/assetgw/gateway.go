@@ -129,7 +129,7 @@ func secret(ak string) string {
 func Credentials(c *gin.Context) {
 	c.Header("Cache-Control", "no-store")
 	u, t := c.GetInt("id"), c.GetInt("token_id")
-	g := c.GetString("group")
+	g := model.Policy(c).Route(c.GetString("group"))
 	r, ok := cfg.Routes[g]
 	if !ok || u == 0 || t == 0 {
 		c.Status(403)
@@ -198,7 +198,8 @@ func Signed(c *gin.Context) {
 	}
 	t, e := model.GetTokenByIds(k.TokenID, k.UserID)
 	r, ok := cfg.Routes[k.Route]
-	if e != nil || !ok || r.ID != k.AccountID || t.Group != k.Route {
+	user, userErr := model.GetUserCache(k.UserID)
+	if e != nil || userErr != nil || !ok || r.ID != k.AccountID || (model.RelayPolicy{VideoLine: user.VideoLine}).ForGroup(t.Group).Route(t.Group) != k.Route {
 		deny()
 		return
 	}
@@ -213,7 +214,7 @@ func Signed(c *gin.Context) {
 }
 func Handle(c *gin.Context) {
 	k := c.MustGet("asset_key").(AssetKey)
-	if k.UserID != c.GetInt("id") || k.TokenID != c.GetInt("token_id") || k.Route != c.GetString("group") {
+	if k.UserID != c.GetInt("id") || k.TokenID != c.GetInt("token_id") || k.Route != model.Policy(c).Route(c.GetString("group")) {
 		c.Status(403)
 		return
 	}

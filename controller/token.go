@@ -129,6 +129,19 @@ func setTokenAutoGroups(c *gin.Context, token *model.Token, groups []string) boo
 	return true
 }
 
+func publicToken(c *gin.Context, r *tokenResponse) *tokenResponse {
+	if r != nil {
+		r.Group = model.Policy(c).CustomerGroup(r.Group)
+	}
+	return r
+}
+func publicTokens(c *gin.Context, tokens []*model.Token) []*tokenResponse {
+	rows := buildMaskedTokenResponses(tokens)
+	for _, r := range rows {
+		publicToken(c, r)
+	}
+	return rows
+}
 func GetAllTokens(c *gin.Context) {
 	userId := c.GetInt("id")
 	pageInfo := common.GetPageQuery(c)
@@ -139,7 +152,7 @@ func GetAllTokens(c *gin.Context) {
 	}
 	total, _ := model.CountUserTokens(userId)
 	pageInfo.SetTotal(int(total))
-	pageInfo.SetItems(buildMaskedTokenResponses(tokens))
+	pageInfo.SetItems(publicTokens(c, tokens))
 	common.ApiSuccess(c, pageInfo)
 }
 
@@ -156,7 +169,7 @@ func SearchTokens(c *gin.Context) {
 		return
 	}
 	pageInfo.SetTotal(int(total))
-	pageInfo.SetItems(buildMaskedTokenResponses(tokens))
+	pageInfo.SetItems(publicTokens(c, tokens))
 	common.ApiSuccess(c, pageInfo)
 }
 
@@ -172,7 +185,7 @@ func GetToken(c *gin.Context) {
 		common.ApiError(c, err)
 		return
 	}
-	common.ApiSuccess(c, buildMaskedTokenResponse(token))
+	common.ApiSuccess(c, publicToken(c, buildMaskedTokenResponse(token)))
 }
 
 func GetTokenAutoGroups(c *gin.Context) {
@@ -507,7 +520,7 @@ func UpdateToken(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{
 		"success": true,
 		"message": "",
-		"data":    buildMaskedTokenResponse(cleanToken),
+		"data":    publicToken(c, buildMaskedTokenResponse(cleanToken)),
 	})
 }
 

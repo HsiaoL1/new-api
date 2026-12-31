@@ -59,6 +59,10 @@ func HandleGroupRatio(ctx *gin.Context, relayInfo *relaycommon.RelayInfo) hostty
 		groupRatioInfo.GroupRatio = ratio_setting.GetGroupRatio(relayInfo.UsingGroup)
 	}
 
+	groupRatioInfo.GroupRatio = model.Policy(ctx).Ratio(relayInfo.GetOriginModelName(), groupRatioInfo.GroupRatio)
+	if groupRatioInfo.HasSpecialRatio {
+		groupRatioInfo.GroupSpecialRatio = groupRatioInfo.GroupRatio
+	}
 	return groupRatioInfo
 }
 

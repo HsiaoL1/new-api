@@ -20,7 +20,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useQuery } from '@tanstack/react-query'
 import { Pencil } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import { useForm } from 'react-hook-form'
+import { useForm, useWatch } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 
@@ -167,12 +167,24 @@ export function UsersMutateDrawer({
   const currencyLabel = getCurrencyLabel()
   const tokensOnly = currencyMeta.kind === 'tokens'
 
-  const currentQuotaRaw = form.watch('quota_dollars') || 0
-  const selectedRole = form.watch('role')
+  const currentQuotaRaw =
+    useWatch({ control: form.control, name: 'quota_dollars' }) || 0
+  const selectedRole = useWatch({ control: form.control, name: 'role' })
   const canEditAdminPermissions = currentUser?.role === ROLE.SUPER_ADMIN
   const targetIsAdmin = (selectedRole ?? currentRow?.role ?? 0) >= ROLE.ADMIN
 
   const onSubmit = async (data: UserFormValues) => {
+    if (
+      data.discount_percent &&
+      (!/^\d+(\.\d{1,2})?$/.test(data.discount_percent) ||
+        Number(data.discount_percent) < 0.01 ||
+        Number(data.discount_percent) > 200)
+    ) {
+      form.setError('discount_percent', {
+        message: t('Enter 0.01 to 200 with up to two decimal places.'),
+      })
+      return
+    }
     if (!isUpdate || data.password) {
       if (!accountPasswordSchema.safeParse(data.password ?? '').success) {
         form.setError('password', {
@@ -301,7 +313,7 @@ export function UsersMutateDrawer({
           <Form {...form}>
             <form
               id='user-form'
-              onSubmit={form.handleSubmit(onSubmit)}
+              onSubmit={(event) => form.handleSubmit(onSubmit)(event)}
               className={sideDrawerFormClassName()}
             >
               {/* Basic Information */}
@@ -424,6 +436,65 @@ export function UsersMutateDrawer({
                 />
               </SideDrawerSection>
 
+              <SideDrawerSection>
+                <h3 className='text-sm font-medium'>
+                  {t('Routing and pricing')}
+                </h3>
+                <FormField
+                  control={form.control}
+                  name='video_line'
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>{t('Seedance route')}</FormLabel>
+                      <FormControl>
+                        <select
+                          {...field}
+                          value={field.value ?? ''}
+                          className='bg-background h-9 w-full rounded-md border px-3 text-sm'
+                        >
+                          <option value=''>
+                            {t('Use existing group permissions')}
+                          </option>
+                          <option value='sd-pilot-a'>
+                            {t('Line A · 2.0 and 2.5')}
+                          </option>
+                          <option value='sd-pilot-b'>
+                            {t('Line B · All six models')}
+                          </option>
+                        </select>
+                      </FormControl>
+                      <p className='text-muted-foreground text-xs'>
+                        {t(
+                          'Applies to all relay keys. Assets stay on the original route.'
+                        )}
+                      </p>
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name='discount_percent'
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>{t('Customer rate (%)')}</FormLabel>
+                      <FormControl>
+                        <Input
+                          {...field}
+                          value={field.value ?? ''}
+                          inputMode='decimal'
+                          placeholder={t('Inherit current rates')}
+                        />
+                      </FormControl>
+                      <p className='text-muted-foreground text-xs'>
+                        {t(
+                          '90 means 90% of list price, 100 means full price. Blank keeps Seedance at 95% and other models at their configured rates. Direct billing is excluded.'
+                        )}
+                      </p>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </SideDrawerSection>
               {/* Group & Quota Settings (Update only) */}
               {isUpdate && (
                 <SideDrawerSection>

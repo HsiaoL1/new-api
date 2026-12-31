@@ -75,6 +75,7 @@ it('limits the pilot examples to the test guide and uses native task IDs', () =>
     expect(
       catalog.find((a) => a.id === 'seedance-media')?.sections[2].code
     ).toContain('reference_video')
-    if (!en) expect(page?.summary).toContain('视频测试')
+    expect(JSON.stringify(page)).not.toContain('sd-pilot-')
+    if (!en) expect(page?.summary).toContain('密钥可用的模型')
   }
 })

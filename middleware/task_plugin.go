@@ -343,7 +343,7 @@ func PrepareTaskPluginRoute() gin.HandlerFunc {
 			if query != nil {
 				if query.binding.Plugin.Meta.Key == "doubao" && query.binding.Route.Render == "taskStatus" && len(query.ids) == 1 {
 					if row := query.found[query.ids[0]]; row != nil && strings.HasPrefix(row.Properties.OriginModelName, "doubao-seedance-2.") {
-						if row.PrivateData.TokenId != c.GetInt("token_id") || row.Group != c.GetString("group") {
+						if row.PrivateData.TokenId != c.GetInt("token_id") || row.UserId != c.GetInt("id") || !model.Policy(c).TaskGroupAllowed(c.GetString("group"), row.Group) {
 							abortTaskPluginRouteError(c, 404)
 							return
 						}
@@ -605,7 +605,7 @@ func RouteTaskPluginEndpoint() gin.HandlerFunc {
 		filterIndex := len(constraints.Filters)
 		constraints.AddFilter(filter)
 		constraints.AddFilter(dto.ChannelFilter{Kind: dto.FilterRequestPath, RequestPath: c.Request.URL.Path})
-		group := common.GetContextKeyString(c, constant.ContextKeyUsingGroup)
+		group := service.ApplyVideoRoute(c, request.Model)
 		channel, _, selectErr := service.SelectChannelForRequest(c, request.Model, &service.RetryParam{
 			Ctx: c, ModelName: request.Model, TokenGroup: group,
 			RequestPath: c.Request.URL.Path, Retry: common.GetPointer(0),

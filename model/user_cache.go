@@ -11,9 +11,11 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-const userCacheSchemaVersion = 2
+const userCacheSchemaVersion = 3
 
 type UserBase struct {
+	VideoLine      string `json:"video_line"`
+	DiscountBps    int    `json:"discount_bps"`
 	Id             int    `json:"id"`
 	Group          string `json:"group"`
 	Email          string `json:"email"`
@@ -39,6 +41,7 @@ func (user UserBase) cacheMAC() (string, error) {
 }
 
 func (user *UserBase) WriteContext(c *gin.Context) {
+	c.Set("relay_policy", RelayPolicy{VideoLine: user.VideoLine, DiscountBps: user.DiscountBps})
 	common.SetContextKey(c, constant.ContextKeyUserGroup, user.Group)
 	common.SetContextKey(c, constant.ContextKeyUserQuota, user.Quota)
 	common.SetContextKey(c, constant.ContextKeyUserStatus, user.Status)

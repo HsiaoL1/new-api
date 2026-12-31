@@ -28,7 +28,7 @@ func seedanceVisible(c *gin.Context, t *model.Task) bool {
 			return false
 		}
 	}
-	return t.Platform == "doubao" && strings.HasPrefix(name, "doubao-seedance-2.") && t.PrivateData.TokenId == c.GetInt("token_id") && t.UserId == c.GetInt("id") && t.Group == c.GetString("group")
+	return t.Platform == "doubao" && strings.HasPrefix(name, "doubao-seedance-2.") && t.PrivateData.TokenId == c.GetInt("token_id") && t.UserId == c.GetInt("id") && model.Policy(c).TaskGroupAllowed(c.GetString("group"), t.Group)
 }
 func ListSeedance(c *gin.Context) {
 	page, e := strconv.Atoi(c.DefaultQuery("page_num", "1"))

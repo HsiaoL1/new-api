@@ -77,6 +77,7 @@ func resolveUserSortOptions(sortOptions []UserSortOptions) UserSortOptions {
 // User if you add sensitive fields, don't forget to clean them in setupLogin function.
 // Otherwise, the sensitive information will be saved on local storage in plain text!
 type User struct {
+	RelayPolicy          `gorm:"embedded"`
 	DirectModelCount     int                        `json:"direct_model_count" gorm:"-"`
 	CustomerType         string                     `json:"customer_type" gorm:"->;size:16;not null;default:normal"`
 	AIPlatformCustomerID string                     `json:"-" gorm:"column:ai_platform_customer_id;->;size:128;default:''"`
@@ -120,6 +121,7 @@ type User struct {
 
 func (user *User) ToBaseUser() *UserBase {
 	cache := &UserBase{
+		VideoLine: user.VideoLine, DiscountBps: user.DiscountBps,
 		Id:          user.Id,
 		Group:       user.Group,
 		Quota:       user.Quota,
@@ -537,7 +539,7 @@ func GetSelfUserById(id int) (*User, error) {
 		"github_id", "discord_id", "oidc_id", "wechat_id", "telegram_id",
 		"group", "quota", "used_quota", "request_count", "aff_code", "aff_count",
 		"aff_quota", "aff_history", "inviter_id", "linux_do_id", "setting",
-		"stripe_customer", "auth_version",
+		"stripe_customer", "auth_version", "video_line",
 		"CASE WHEN password <> '' THEN 1 ELSE 0 END AS has_password",
 	}).First(&profile, "id = ?", id).Error
 	profile.User.HasPassword = profile.HasPassword

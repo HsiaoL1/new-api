@@ -1,5 +1,15 @@
 {
   "translation": {
+    "Routing and pricing": "Routing and pricing",
+    "Seedance route": "Seedance route",
+    "Use existing group permissions": "Use existing group permissions",
+    "Line A \u00b7 2.0 and 2.5": "Line A · 2.0 and 2.5",
+    "Line B \u00b7 All six models": "Line B · All six models",
+    "Applies to all relay keys. Assets stay on the original route.": "Applies to all relay keys. Assets stay on the original route.",
+    "Customer rate (%)": "Customer rate (%)",
+    "Inherit current rates": "Inherit current rates",
+    "90 means 90% of list price, 100 means full price. Blank keeps Seedance at 95% and other models at their configured rates. Direct billing is excluded.": "90 means 90% of list price, 100 means full price. Blank keeps Seedance at 95% and other models at their configured rates. Direct billing is excluded.",
+    "Enter 0.01 to 200 with up to two decimal places.": "Enter 0.01 to 200 with up to two decimal places.",
     "No resources": "No resources",
     "Official list price": "Official list price",
     "Per output second": "Per output second",

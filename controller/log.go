@@ -89,6 +89,9 @@ func GetUserLogs(c *gin.Context) {
 		return
 	}
 	pageInfo.SetTotal(int(total))
+	for _, l := range logs {
+		l.Group = model.Policy(c).CustomerGroup(l.Group)
+	}
 	pageInfo.SetItems(logs)
 	common.ApiSuccess(c, pageInfo)
 	return
