@@ -37,6 +37,7 @@ import { formatQuota } from '@/lib/format'
 import { useSystemConfigStore } from '@/stores/system-config-store'
 
 import {
+  VIDEO_ROUTES,
   USER_STATUS,
   USER_STATUSES,
   USER_ROLES,
@@ -206,10 +207,20 @@ export function useUsersColumns(): ColumnDef<User>[] {
         header: t('User Group'),
         cell: ({ row }) => {
           const group = row.getValue('group') as string
+          const route = VIDEO_ROUTES.find(
+            (item) => item.id === row.original.video_line
+          )
           return (
-            <BadgeCell>
-              <GroupBadge group={group} className='font-normal' />
-            </BadgeCell>
+            <div className='space-y-1'>
+              <BadgeCell>
+                <GroupBadge group={group} className='font-normal' />
+              </BadgeCell>
+              {route && (
+                <div className='text-muted-foreground text-xs'>
+                  Seedance · {t(route.name)}
+                </div>
+              )}
+            </div>
           )
         },
         filterFn: (row, id, value) => {

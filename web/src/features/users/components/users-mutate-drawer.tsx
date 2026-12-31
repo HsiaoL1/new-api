@@ -89,7 +89,12 @@ import {
   getGroups,
   getPermissionCatalog,
 } from '../api'
-import { BINDING_FIELDS, ERROR_MESSAGES, SUCCESS_MESSAGES } from '../constants'
+import {
+  BINDING_FIELDS,
+  ERROR_MESSAGES,
+  SUCCESS_MESSAGES,
+  VIDEO_ROUTES,
+} from '../constants'
 import {
   userFormSchema,
   type UserFormValues,
@@ -455,12 +460,11 @@ export function UsersMutateDrawer({
                           <option value=''>
                             {t('Use existing group permissions')}
                           </option>
-                          <option value='sd-pilot-a'>
-                            {t('Line A · 2.0 and 2.5')}
-                          </option>
-                          <option value='sd-pilot-b'>
-                            {t('Line B · All six models')}
-                          </option>
+                          {VIDEO_ROUTES.map((route) => (
+                            <option key={route.id} value={route.id}>
+                              {t(route.name)} · {t(route.scope)}
+                            </option>
+                          ))}
                         </select>
                       </FormControl>
                       <p className='text-muted-foreground text-xs'>
