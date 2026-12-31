@@ -212,7 +212,7 @@ export function ModelDocs({ topic, lang }: { topic?: string; lang?: string }) {
   const [menu, setMenu] = useState(false)
   const [current, setCurrent] = useState(0)
   const navigate = useNavigate()
-  usePublicBrand(home ? article.title : `${article.title} · SDReel`)
+  usePublicBrand(home ? article.title : `${article.title} · Hezta`)
   const tabs = [
     ['home', t('Home'), null],
     ['api', t('API reference'), BookOpen],
@@ -345,7 +345,7 @@ export function ModelDocs({ topic, lang }: { topic?: string; lang?: string }) {
               <Menu />
             </SheetTrigger>
             <SheetContent side='left' className='overflow-y-auto p-4'>
-              <SheetTitle>SDReel</SheetTitle>
+              <SheetTitle>Hezta</SheetTitle>
               <nav className='sd-side'>
                 <Link to='/dashboard'>{t('Console')}</Link>
                 {sidebar}
@@ -454,7 +454,7 @@ export function ModelDocs({ topic, lang }: { topic?: string; lang?: string }) {
             <>
               <p>
                 {t(
-                  'Use SDReel to integrate chat, vision, image, video and speech models. Assign each project its own key and review usage and costs in the console. Check your group and '
+                  'Use Hezta to integrate chat, vision, image, video and speech models. Assign each project its own key and review usage and costs in the console. Check your group and '
                 )}
                 <Link to='/pricing'>{t('pricing')}</Link>
                 {english ? '.' : '。'}
@@ -479,8 +479,8 @@ export function ModelDocs({ topic, lang }: { topic?: string; lang?: string }) {
                 playsInline
                 muted
                 preload='metadata'
-                aria-label={t('SDReel quickstart')}
-                src='/sdreel-guide.mp4'
+                aria-label={t('Hezta quickstart')}
+                src='/hezta-guide.mp4'
               />
               <p>
                 {t('A 24-second guide from creating a key to checking usage.')}
@@ -496,7 +496,7 @@ export function ModelDocs({ topic, lang }: { topic?: string; lang?: string }) {
                   </tr>
                   <tr>
                     <th>Authorization</th>
-                    <td>Bearer $SDREEL_API_KEY</td>
+                    <td>Bearer $HEZTA_API_KEY</td>
                   </tr>
                 </tbody>
               </table>

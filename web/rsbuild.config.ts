@@ -64,7 +64,7 @@ export default defineConfig(({ envMode }) => {
     },
     html: {
       template: './index.html',
-      favicon: './public/sdreel.svg',
+      favicon: './public/hezta.svg',
     },
     server: {
       host: '0.0.0.0',

@@ -230,7 +230,7 @@ it.each([
 
 it('links registration to the public site and the local model guides', async () => {
   await renderAuthPage(SignUp, { register_enabled: true })
-  expect(screen.getByRole('link', { name: 'SDReel' })).toHaveAttribute(
+  expect(screen.getByRole('link', { name: 'Hezta' })).toHaveAttribute(
     'href',
     '/'
   )

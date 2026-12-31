@@ -268,23 +268,29 @@ describe('module guard status freshness', () => {
 })
 
 describe('console site defaults', () => {
-  test('applies SDReel branding to old snapshots and refreshed status', async () => {
-    window.localStorage.setItem(
-      STATUS_STORAGE_KEY,
-      JSON.stringify({ system_name: 'New API', logo: '/logo.png' })
-    )
-    expect(readCachedStatus()).toMatchObject({
-      system_name: 'SDReel',
-      logo: '/sdreel.svg',
-    })
-    stubStatusEndpoint('New API')
-    const client = createQueryClient()
-    await ensureStatus(client)
-    expect(useSystemConfigStore.getState().config).toMatchObject({
-      systemName: 'SDReel',
-      logo: '/sdreel.svg',
-    })
-  })
+  test.each([
+    ['New API', '/logo.png'],
+    ['SDReel', '/sdreel.svg'],
+  ])(
+    'applies Hezta branding to cached %s and refreshed status',
+    async (system_name, logo) => {
+      window.localStorage.setItem(
+        STATUS_STORAGE_KEY,
+        JSON.stringify({ system_name, logo })
+      )
+      expect(readCachedStatus()).toMatchObject({
+        system_name: 'Hezta',
+        logo: '/hezta.svg',
+      })
+      stubStatusEndpoint('New API')
+      const client = createQueryClient()
+      await ensureStatus(client)
+      expect(useSystemConfigStore.getState().config).toMatchObject({
+        systemName: 'Hezta',
+        logo: '/hezta.svg',
+      })
+    }
+  )
   test.each([
     'https://docs.newapi.pro',
     'https://docs.newapi.pro/installation/',

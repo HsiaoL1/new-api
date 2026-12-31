@@ -71,7 +71,7 @@ export function getGuide(
   const request = (path: string, payload?: object) =>
     [
       `curl "${site}${path}"`,
-      '-H "Authorization: Bearer $SDREEL_API_KEY"',
+      '-H "Authorization: Bearer $HEZTA_API_KEY"',
       ...(payload
         ? [
             "-H 'Content-Type: application/json'",
@@ -80,12 +80,12 @@ export function getGuide(
         : []),
     ].join(' \\\n  ')
   const model = 'YOUR_MODEL_ID'
-  const messages = [{ role: 'user', content: 'Hello, SDReel!' }]
+  const messages = [{ role: 'user', content: 'Hello, Hezta!' }]
   const chat = request('/v1/chat/completions', { model, messages })
   const keys = {
     title: t('Create an API key'),
     body: t(
-      'Create a key in the console. Save it as SDREEL_API_KEY on the server. Never put it in a browser bundle or commit it.'
+      'Create a key in the console. Save it as HEZTA_API_KEY on the server. Never put it in a browser bundle or commit it.'
     ),
     href: '/keys',
     label: t('Manage keys'),
@@ -132,7 +132,7 @@ from openai import OpenAI
 
 client = OpenAI(
     base_url="${base}",
-    api_key=os.environ["SDREEL_API_KEY"],
+    api_key=os.environ["HEZTA_API_KEY"],
 )
 result = client.chat.completions.create(
     model="YOUR_MODEL_ID",
@@ -186,11 +186,11 @@ print(result.choices[0].message.content)`,
     t('Home'),
     House,
     t(
-      'Get started with SDReel. Create a key, select a model, send your first request and explore text, image and video pricing.'
+      'Get started with Hezta. Create a key, select a model, send your first request and explore text, image and video pricing.'
     ),
     [
       {
-        title: t('Why SDReel'),
+        title: t('Why Hezta'),
         body: t(
           'Use one service for multiple model types, keys and logs. Keep existing OpenAI calls and update the base URL, key and model ID.'
         ),
@@ -218,7 +218,7 @@ print(result.choices[0].message.content)`,
       ...fail,
     ],
     'home',
-    t('SDReel API documentation and examples')
+    t('Hezta API documentation and examples')
   )
   add(
     'platform',
@@ -353,7 +353,7 @@ print(result.choices[0].message.content)`,
         body: t(
           'Choose an edit model and replace input.png. Let curl set the multipart boundary.'
         ),
-        code: `curl "${base}/images/edits" -H "Authorization: Bearer $SDREEL_API_KEY" -F model=YOUR_MODEL_ID -F image=@input.png -F "prompt=Add soft morning light"`,
+        code: `curl "${base}/images/edits" -H "Authorization: Bearer $HEZTA_API_KEY" -F model=YOUR_MODEL_ID -F image=@input.png -F "prompt=Add soft morning light"`,
       },
       logs,
     ],
@@ -536,7 +536,7 @@ print(result.choices[0].message.content)`,
         ),
         `import os, time, requests
 url = "${site}${path}"
-headers = {"Authorization": "Bearer " + os.environ["SDREEL_API_KEY"]}
+headers = {"Authorization": "Bearer " + os.environ["HEZTA_API_KEY"]}
 job = requests.post(url, headers=headers, json=${JSON.stringify(payload)}, timeout=30)
 job.raise_for_status()
 task = job.json()["id"]
@@ -560,7 +560,7 @@ for _ in range(90):
           'Run this .mjs file server-side with built-in fetch.'
         ),
         `const url = "${site}${path}"
-const headers = { Authorization: "Bearer " + process.env.SDREEL_API_KEY, "Content-Type": "application/json" }
+const headers = { Authorization: "Bearer " + process.env.HEZTA_API_KEY, "Content-Type": "application/json" }
 async function call(path, init) {
   const res = await fetch(url + path, { headers, signal: AbortSignal.timeout(30000), ...init })
   if (!res.ok) throw Error(await res.text())
@@ -993,7 +993,7 @@ DeleteAssetGroup  {"Id":"GROUP_ID"}`
     'tools',
     t('Tool setup'),
     Plug,
-    t('Connect an OpenAI-compatible client to SDReel.'),
+    t('Connect an OpenAI-compatible client to Hezta.'),
     [
       {
         title: t('Client settings'),

@@ -251,7 +251,7 @@ export function catalog(
       rows.push({
         id,
         name: id,
-        provider: m.vendor_name || 'SDReel',
+        provider: m.vendor_name || 'Hezta',
         icon: m.vendor_icon,
         category: 'Other',
         status: 'Available',

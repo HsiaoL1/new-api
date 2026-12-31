@@ -41,7 +41,7 @@ describe('model integration guides', () => {
     expect(snippets).toContain('https://api.example.com/v1/chat/completions')
     expect(snippets).toContain('https://api.example.com/api/usage/token/')
     expect(snippets).not.toContain('/v1/v1')
-    expect(snippets).toContain('Bearer $SDREEL_API_KEY')
+    expect(snippets).toContain('Bearer $HEZTA_API_KEY')
   })
 })
 

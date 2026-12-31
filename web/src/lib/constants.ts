@@ -21,8 +21,8 @@ For commercial licensing, please contact support@quantumnous.com
  */
 
 // System Configuration Defaults
-export const DEFAULT_SYSTEM_NAME = 'SDReel'
-export const DEFAULT_LOGO = '/sdreel.svg'
+export const DEFAULT_SYSTEM_NAME = 'Hezta'
+export const DEFAULT_LOGO = '/hezta.svg'
 
 // LocalStorage Keys
 export const STORAGE_KEYS = {

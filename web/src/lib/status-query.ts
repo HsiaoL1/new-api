@@ -111,8 +111,14 @@ function withSiteDefaults(status: StatusData | null): StatusData | null {
   const logo = status.logo
   return {
     ...status,
-    system_name: !name || name === 'New API' ? DEFAULT_SYSTEM_NAME : name,
-    logo: !logo || logo === '/logo.png' ? DEFAULT_LOGO : logo,
+    system_name:
+      !name || name === 'New API' || name === 'SDReel'
+        ? DEFAULT_SYSTEM_NAME
+        : name,
+    logo:
+      !logo || logo === '/logo.png' || logo === '/sdreel.svg'
+        ? DEFAULT_LOGO
+        : logo,
   }
 }
 
